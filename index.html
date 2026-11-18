@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WatchOwl · 云原生一体化运维平台</title>
+<meta name="description" content="WatchOwl 把监控告警、集群管理、自动化与 AI 运维收进同一个控制台。让告警更早被看见，让故障更快被恢复。" />
+<link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+
+<!-- ============ SVG 图标精灵 ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-logo" viewBox="0 0 32 32">
+    <path d="M6 7l5 4h10l5-4-1.6 9.2c-.5 3-3 5.2-6.1 5.2h-4.6c-3.1 0-5.6-2.2-6.1-5.2L6 7z" fill="currentColor"/>
+    <circle cx="12" cy="15" r="2.1" fill="#fff"/><circle cx="20" cy="15" r="2.1" fill="#fff"/>
+    <path d="M14 20l2 2 2-2" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6l6 6-6 6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5zm-9 9l9 5 9-5m-18 4l9 5 9-5" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-cluster" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="5" rx="1.3" stroke="currentColor" stroke-width="1.6" fill="none"/><rect x="2" y="17" width="6" height="5" rx="1.3" stroke="currentColor" stroke-width="1.6" fill="none"/><rect x="16" y="17" width="6" height="5" rx="1.3" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M12 7.5v5M5 17v-4.5h14V17" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8" ry="3" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M4 5.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6M4 11.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6" stroke="currentColor" stroke-width="1.6" fill="none"/></symbol>
+  <symbol id="i-ai" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="3" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M12 3v4M8 12h.01M16 12h.01M9 16h6" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="12" cy="1.8" r="1.2" fill="currentColor"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.5l8 3v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10v-6l8-3z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4.5h6a3 3 0 013 3V21a3 3 0 00-3-3H4V4.5zm16 0h-6a3 3 0 00-3 3V21a3 3 0 013-3h6V4.5z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 1112 0c0 6 2 7 2 7H4s2-1 2-7zm4 10a2 2 0 004 0" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 20h18M6 16v-5m6 5V5m6 11V9" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M12 7v5l3.5 2" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M7 9l3 3-3 3m6 0h4" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7V5z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path d="M12 2a10 10 0 00-3.2 19.5c.5.1.7-.2.7-.5v-2c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.6 1 1.6 1 1 1.7 2.5 1.2 3.1.9.1-.7.4-1.2.7-1.5-2.3-.3-4.7-1.2-4.7-5.2 0-1.2.4-2.1 1.1-2.9-.1-.3-.5-1.4.1-2.9 0 0 .9-.3 2.9 1.1a9.8 9.8 0 015.2 0c2-1.4 2.9-1.1 2.9-1.1.6 1.5.2 2.6.1 2.9.7.8 1.1 1.7 1.1 2.9 0 4-2.4 4.9-4.7 5.2.4.3.7 1 .7 2v2.6c0 .3.2.6.7.5A10 10 0 0012 2z" fill="currentColor"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5l5 5 5-5M4 19h16" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<!-- ============ 顶部导航 ============ -->
+<header class="nav" id="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top" aria-label="WatchOwl 首页">
+      <span class="logo"><svg><use href="#i-logo"/></svg></span>
+      <span>WatchOwl</span>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="#paths">快速开始</a>
+      <a href="#value">平台价值</a>
+      <a href="#capabilities">功能全景</a>
+      <a href="#scenarios">适用场景</a>
+      <a href="#docs">文档</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn btn-ghost hide-sm" href="https://github.com/watch-owl/WatchOwl" target="_blank" rel="noopener"><svg class="ic"><use href="#i-github"/></svg> GitHub</a>
+      <a class="btn btn-primary" href="#start">快速开始 <svg class="ic"><use href="#i-arrow"/></svg></a>
+      <button class="menu-toggle" id="menuToggle" aria-label="菜单"><svg class="ic"><use href="#i-menu"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<!-- ============ Hero ============ -->
+<section class="hero" id="top">
+  <div class="hero-grid"></div>
+  <div class="glow glow-a"></div><div class="glow glow-b"></div>
+  <div class="wrap hero-inner">
+    <div class="hero-copy reveal">
+      <span class="badge"><span class="dot"></span> 开源 · Apache 2.0 · 支持 amd64 / arm64</span>
+      <h1>把监控、告警与运维<br/><em>收进同一个控制台</em></h1>
+      <p class="hero-desc">WatchOwl 是一个云原生一体化运维平台。向下纳管指标、日志、链路与基础设施，向上支撑告警治理、值班响应与 AI 运维——让你从「看得见」走到「修得快」。</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary btn-lg" href="#start">快速开始 <svg class="ic"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-ghost btn-lg" href="#capabilities">了解平台能力 <svg class="ic"><use href="#i-play"/></svg></a>
+      </div>
+      <div class="hero-trust">
+        <span><svg class="ic"><use href="#i-check"/></svg> 数据源零迁移</span>
+        <span><svg class="ic"><use href="#i-check"/></svg> 10 分钟完成接入</span>
+        <span><svg class="ic"><use href="#i-check"/></svg> 全量操作可审计</span>
+      </div>
+    </div>
+
+    <div class="hero-visual reveal">
+      <div class="window">
+        <div class="win-bar"><span class="win-dots"><i></i><i></i><i></i></span><span class="win-title">WatchOwl · 故障中心</span><span class="win-status"><span class="pulse"></span> 运行中</span></div>
+        <div class="win-body">
+          <div class="mock-kpis">
+            <div class="mkpi"><label>活跃告警</label><strong class="warn">12</strong><small>较昨日 -18%</small></div>
+            <div class="mkpi"><label>待认领</label><strong>3</strong><small>值班组 · SRE</small></div>
+            <div class="mkpi"><label>健康数据源</label><strong class="ok">18/18</strong><small>全部连通</small></div>
+          </div>
+          <div class="mock-table">
+            <div class="mt-head"><span>级别</span><span>告警事件</span><span>来源</span><span>状态</span></div>
+            <div class="mt-row"><span class="tag p0">P0</span><span>API 网关 5xx 错误率突增</span><span>Prometheus</span><span class="st alerting">告警中</span></div>
+            <div class="mt-row"><span class="tag p1">P1</span><span>MySQL 主从延迟 &gt; 30s</span><span>MySQL</span><span class="st claimed">已认领</span></div>
+            <div class="mt-row"><span class="tag p2">P2</span><span>K8s 节点磁盘使用率 85%</span><span>Kubernetes</span><span class="st silenced">已静默</span></div>
+            <div class="mt-row"><span class="tag p3">P3</span><span>证书 15 天后到期</span><span>SSL 拨测</span><span class="st ok">已恢复</span></div>
+          </div>
+          <div class="mock-chat">
+            <span class="chat-avatar">AI</span>
+            <div><b>ChatOps 助手</b> · 已定位：API 网关上游 Pod 重启导致 5xx 上升，建议查看 workload/api-gateway 事件。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="stats reveal">
+      <div class="stat"><strong>40<span>+</span></strong><span>数据源接入</span></div>
+      <div class="stat"><strong>6<span>类</span></strong><span>可观测信号</span></div>
+      <div class="stat"><strong>5<span>+</span></strong><span>通知渠道</span></div>
+      <div class="stat"><strong>2<span>架构</span></strong><span>amd64 / arm64</span></div>
+      <div class="stat"><strong>100<span>%</span></strong><span>开源 Apache 2.0</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 四类入口 ============ -->
+<section class="section" id="paths">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">QUICK START</span>
+      <h2 class="sec-title">四种入口，同一个成功标准</h2>
+      <p class="sec-desc">不管你手上有什么，目标都是先得到一个稳定运行、可持续运维的统一观测平台。</p>
+    </div>
+    <div class="cards-4">
+      <a class="path-card reveal" href="#start">
+        <span class="pc-icon indigo"><svg class="ic"><use href="#i-activity"/></svg></span>
+        <span class="pc-step">01 · 接入信号</span>
+        <h3>接入已有数据源</h3>
+        <p>Prometheus、Loki、Elasticsearch、SkyWalking 即填即连，连通性自检，数据零迁移。</p>
+        <span class="pc-link">查看接入方式 <svg class="ic"><use href="#i-arrow"/></svg></span>
+      </a>
+      <a class="path-card reveal" href="#start">
+        <span class="pc-icon cyan"><svg class="ic"><use href="#i-cluster"/></svg></span>
+        <span class="pc-step">02 · 纳管基础设施</span>
+        <h3>纳管 K8s 与主机</h3>
+        <p>多集群工作负载、节点、YAML、VNC 控制台与 SSH 主机统一管理。</p>
+        <span class="pc-link">查看集群能力 <svg class="ic"><use href="#i-arrow"/></svg></span>
+      </a>
+      <a class="path-card reveal" href="#start">
+        <span class="pc-icon amber"><svg class="ic"><use href="#i-bell"/></svg></span>
+        <span class="pc-step">03 · 建立闭环</span>
+        <h3>收拢告警与值班</h3>
+        <p>规则模板一键复用，分级、抑制、静默、订阅、值班排班与多渠道送达。</p>
+        <span class="pc-link">查看告警治理 <svg class="ic"><use href="#i-arrow"/></svg></span>
+      </a>
+      <a class="path-card reveal" href="#start">
+        <span class="pc-icon violet"><svg class="ic"><use href="#i-ai"/></svg></span>
+        <span class="pc-step">04 · 交给 AI</span>
+        <h3>用对话驱动运维</h3>
+        <p>ChatOps 查告警、认领事件、查值班；IM 机器人接入钉钉与飞书。</p>
+        <span class="pc-link">了解 AI 能力 <svg class="ic"><use href="#i-arrow"/></svg></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 场景切换 ============ -->
+<section class="section alt" id="scenarios">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">USE CASES</span>
+      <h2 class="sec-title">同一个底座，四种典型落地场景</h2>
+      <p class="sec-desc">点击切换，看看 WatchOwl 具体解决了什么问题。所有场景共用同一套平台能力。</p>
+    </div>
+    <div class="tabs reveal" id="scenarioTabs">
+      <div class="tab-bar" role="tablist">
+        <button class="tab active" data-tab="0" role="tab">已有 Prometheus，缺统一治理</button>
+        <button class="tab" data-tab="1" role="tab">多机房多团队统一纳管</button>
+        <button class="tab" data-tab="2" role="tab">On-call 噪音与效率治理</button>
+        <button class="tab" data-tab="3" role="tab">想引入 AI 运维的团队</button>
+      </div>
+      <div class="tab-panels">
+        <div class="tab-panel active" data-panel="0">
+          <div class="tp-copy">
+            <span class="tp-kicker">场景一 · 治理层补齐</span>
+            <h3>数据栈已经搭好，只缺一层统一治理</h3>
+            <p>指标和日志都在，但规则散落在多个 YAML、通知靠群消息、事件处理没有统一入口。WatchOwl 在数据栈之上收拢规则、通知与事件，数据源零迁移。</p>
+            <ul class="checks">
+              <li><svg class="ic"><use href="#i-check"/></svg> 规则、模板、抑制、静默集中管理</li>
+              <li><svg class="ic"><use href="#i-check"/></svg> 故障中心按业务域收敛事件</li>
+              <li><svg class="ic"><use href="#i-check"/></svg> 通知送达统计与失败重试可查</li>
+            </ul>
+          </div>
+          <div class="tp-visual">
+            <div class="mini-stack">
+              <div class="ms-top"><span class="ms-idot"></span> 统一治理层 · WatchOwl</div>
+              <div class="ms-flow"><span>数据源</span><b>→</b><span>规则评估</span><b>→</b><span>故障中心</span><b>→</b><span>通知值班</span></div>
+              <div class="ms-foot">接入 Prometheus / Loki / ES / SkyWalking，无需改动现有采集链路</div>
+            </div>
+          </div>
+        </div>
+        <div class="tab-panel" data-panel="1">
+          <div class="tp-copy">
+            <span class="tp-kicker">场景二 · 多租户协同</span>
+            <h3>多套环境、多个业务组，一个控制台纳管</h3>
+            <p>用业务组 + 多租户 + 数据源健康拓扑统一纳管。平台团队管平台，业务团队自助使用，网络分区下的连通状态一眼可见。</p>
+            <ul class="checks">
+              <li><svg class="ic"><use href="#i-check"/></svg> 多租户隔离与权限节点树</li>
+              <li><svg class="ic"><use href="#i-check"/></svg> 多集群工作负载 / 网络 / 存储 / RBAC</li>
+              <li><svg class="ic"><use href="#i-check"/></svg> 全量操作审计，满足合规要求</li>
+            </ul>
+          </div>
+          <div class="tp-visual">
+            <div class="mini-stack">
+              <div class="ms-top"><span class="ms-idot"></span> 组织与集群拓扑</div>
+              <div class="ms-org"><span>平台团队</span><span>业务组 A</span><span>业务组 B</span><span>值班组</span></div>
+              <div class="ms-flow"><span>集群 prod</span><b>·</b><span>集群 staging</span><b>·</b><span>主机 24 台</span></div>
+              <div class="ms-foot">一个入口看清多环境资源归属与健康状态</div>
+            </div>
+          </div>
+        </div>
+        <div class="tab-panel" data-panel="2">
+          <div class="tp-copy">
+            <span class="tp-kicker">场景三 · On-call 体验</span>
+            <h3>让值班不再靠人盯群、被噪音淹没</h3>
+            <p>噪音体检量化告警质量，抑制与订阅规则治理风暴；值班大屏与待办告警让责任人自动浮现，响应动作一句话完成。</p>
+            <ul class="checks">
+              <li><svg class="ic"><use href="#i-check"/></svg> 噪音体检 + 事故链还原传播路径</li>
+              <li><svg class="ic"><use href="#i-check"/></svg> 排班、签到、大屏、简报一体</li>
+              <li><svg class="ic"><use href="#i-check"/></svg> 认领 / 屏蔽 / 自愈动作闭环</li>
+            </ul>
+          </div>
+          <div class="tp-visual">
+            <div class="mini-stack">
+              <div class="ms-top"><span class="ms-idot"></span> 值班大屏 · 当前班次</div>
+              <div class="ms-duty"><span class="avatar">李</span><div><b>李工</b><small>当班 SRE · 剩余 3 天</small></div><span class="ms-badge">待办 3</span></div>
+              <div class="ms-flow"><span>噪音评分 82</span><b>·</b><span>已抑制 41 条</span><b>·</b><span>MTTR ↓ 26%</span></div>
+              <div class="ms-foot">关键告警直达当班人，处理过程全程留痕</div>
+            </div>
+          </div>
+        </div>
+        <div class="tab-panel" data-panel="3">
+          <div class="tp-copy">
+            <span class="tp-kicker">场景四 · AI 运维</span>
+            <h3>像和同事聊天一样做运维</h3>
+            <p>ChatOps 助手用自然语言查告警、认领事件、屏蔽静默、查值班；AI 复盘报告与日报周报自动生成，把重复劳动交给 AI。</p>
+            <ul class="checks">
+              <li><svg class="ic"><use href="#i-check"/></svg> 语义解析 + 根因推测 + 修复建议</li>
+              <li><svg class="ic"><use href="#i-check"/></svg> 钉钉 / 飞书 IM 机器人随时问答</li>
+              <li><svg class="ic"><use href="#i-check"/></svg> AI 复盘、故障海报、定时报告推送</li>
+            </ul>
+          </div>
+          <div class="tp-visual">
+            <div class="mini-stack">
+              <div class="ms-top"><span class="ms-idot"></span> ChatOps 对话</div>
+              <div class="ms-chatline user">今天 P0 告警有哪些？</div>
+              <div class="ms-chatline ai">共 2 起，均已认领。API 网关 5xx 已定位到上游 Pod 重启，建议查看事件与最近变更。</div>
+              <div class="ms-foot">平台查询走规则引擎，AI 故障时平台能力不掉线</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 独特价值 ============ -->
+<section class="section" id="value">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <span class="kicker">WHY WATCHOWL</span>
+      <h2 class="sec-title">一个平台，贯穿从信号到恢复的每一层</h2>
+      <p class="sec-desc">WatchOwl 不只是让告警弹出来。它把采集、评估、收敛、通知、处置与沉淀组织成一条连续链路，让每一次故障都留下可复用的经验。</p>
+    </div>
+
+    <div class="journey reveal">
+      <div class="journey-line"></div>
+      <div class="jstep"><span class="jnum">01</span><div class="jico indigo"><svg class="ic"><use href="#i-activity"/></svg></div><h4>信号接入</h4><p>指标 / 日志 / 链路 / 事件 / 拨测统一采集</p></div>
+      <div class="jstep"><span class="jnum">02</span><div class="jico cyan"><svg class="ic"><use href="#i-bolt"/></svg></div><h4>规则评估</h4><p>阈值 / 同环比 / NoData / 自愈动作</p></div>
+      <div class="jstep"><span class="jnum">03</span><div class="jico amber"><svg class="ic"><use href="#i-layers"/></svg></div><h4>故障收敛</h4><p>分级 / 抑制 / 静默 / 业务域聚合</p></div>
+      <div class="jstep"><span class="jnum">04</span><div class="jico violet"><svg class="ic"><use href="#i-bell"/></svg></div><h4>通知响应</h4><p>订阅 / 多渠道送达 / 值班直达</p></div>
+      <div class="jstep"><span class="jnum">05</span><div class="jico green"><svg class="ic"><use href="#i-book"/></svg></div><h4>处置沉淀</h4><p>复盘 / 知识库 / 日报周报定时推送</p></div>
+    </div>
+
+    <div class="compare reveal">
+      <div class="cmp-col old">
+        <div class="cmp-head"><span class="cmp-tag">传统拼凑式运维栈</span><h3>得到一个正在运行的告警</h3></div>
+        <ul>
+          <li><svg class="ic"><use href="#i-x"/></svg> 规则散在多个团队的文件里，改一处要翻半天</li>
+          <li><svg class="ic"><use href="#i-x"/></svg> 通知靠群消息轰炸，关键人未必看得到</li>
+          <li><svg class="ic"><use href="#i-x"/></svg> 事件处理割裂，复盘靠人工拼时间线</li>
+          <li><svg class="ic"><use href="#i-x"/></svg> 值班、权限、审计各有一套系统</li>
+        </ul>
+      </div>
+      <div class="cmp-vs">VS</div>
+      <div class="cmp-col new">
+        <div class="cmp-head"><span class="cmp-tag">WatchOwl</span><h3>得到一套可持续运维的响应体系</h3></div>
+        <ul>
+          <li><svg class="ic"><use href="#i-check"/></svg> 规则模板一键复用，分级与变更全程留痕</li>
+          <li><svg class="ic"><use href="#i-check"/></svg> 订阅、静默、送达统计让噪音可被量化治理</li>
+          <li><svg class="ic"><use href="#i-check"/></svg> 事故链还原 + AI 复盘，经验写入知识库</li>
+          <li><svg class="ic"><use href="#i-check"/></svg> 值班、多租户权限与全量审计一体</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 平台功能全景 ============ -->
+<section class="section alt" id="capabilities">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">PLATFORM CAPABILITIES</span>
+      <h2 class="sec-title">平台功能全景</h2>
+      <p class="sec-desc">从数据接入到故障闭环，一个平台全链路覆盖。三层能力按需启用，不必一次学会所有功能。</p>
+    </div>
+
+    <div class="cap-layer reveal">
+      <div class="layer-label l1"><b>L1</b><span>接入层<small>信号与基础设施</small></span></div>
+      <div class="layer-grid g4">
+        <div class="cap-item"><svg class="ic"><use href="#i-activity"/></svg><span>指标监控</span><small>Prometheus · CloudWatch</small></div>
+        <div class="cap-item"><svg class="ic"><use href="#i-terminal"/></svg><span>日志查询</span><small>Loki · ES · ClickHouse · SLS</small></div>
+        <div class="cap-item"><svg class="ic"><use href="#i-shield"/></svg><span>链路追踪</span><small>SkyWalking · Jaeger</small></div>
+        <div class="cap-item"><svg class="ic"><use href="#i-clock"/></svg><span>网络拨测</span><small>HTTP · ICMP · TCP · SSL</small></div>
+      </div>
+    </div>
+
+    <div class="cap-layer reveal">
+      <div class="layer-label l2"><b>L2</b><span>核心层<small>治理与响应</small></span></div>
+      <div class="layer-grid g3">
+        <div class="cap-card"><h4>告警治理</h4><ul><li>告警规则与规则模板</li><li>抑制 / 记录 / 静默规则</li><li>P0–P3 分级</li><li>阈值 / 同环比 / NoData</li></ul></div>
+        <div class="cap-card"><h4>故障中心</h4><ul><li>事件收敛与聚合</li><li>认领 / 屏蔽 / 升级</li><li>事故链还原</li><li>噪音体检</li></ul></div>
+        <div class="cap-card"><h4>通知订阅</h4><ul><li>飞书 / 钉钉 / 企微</li><li>邮件 / Webhook / 短信</li><li>模板变量与转发规则</li><li>送达统计与重试</li></ul></div>
+        <div class="cap-card"><h4>值班响应</h4><ul><li>轮班排班与交接</li><li>值班大屏与简报</li><li>待办告警</li><li>责任人精准匹配</li></ul></div>
+        <div class="cap-card"><h4>集群与主机</h4><ul><li>多 K8s 集群纳管</li><li>工作负载 / YAML 编辑器</li><li>Helm 应用管理</li><li>SSH / VNC 控制台</li></ul></div>
+        <div class="cap-card"><h4>数据库与中间件</h4><ul><li>MySQL / PostgreSQL / Redis</li><li>Kafka / Mongo / Nacos</li><li>只读查询与巡检</li><li>连通性健康拓扑</li></ul></div>
+      </div>
+    </div>
+
+    <div class="cap-layer reveal">
+      <div class="layer-label l3"><b>L3</b><span>扩展层<small>自动化与 AI</small></span></div>
+      <div class="layer-grid g4">
+        <div class="cap-item"><svg class="ic"><use href="#i-ai"/></svg><span>ChatOps 助手</span><small>自然语言运维</small></div>
+        <div class="cap-item"><svg class="ic"><use href="#i-play"/></svg><span>剧本编排</span><small>Ansible / 自愈</small></div>
+        <div class="cap-item"><svg class="ic"><use href="#i-shield"/></svg><span>审批与审计</span><small>高危操作留痕</small></div>
+        <div class="cap-item"><svg class="ic"><use href="#i-book"/></svg><span>知识库与报告</span><small>复盘 / 日报周报</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 成长路径 ============ -->
+<section class="section" id="growth">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">GROWTH PATH</span>
+      <h2 class="sec-title">一条完整的成长路径</h2>
+      <p class="sec-desc">先用十分钟得到结果，再逐步沉淀治理能力。每一步都对应一个更深的问题。</p>
+    </div>
+    <div class="steps reveal">
+      <div class="step"><span class="snum">01</span><h4>接入与看见</h4><p>接入第一个数据源，导入第一套规则模板，让信号进入统一视图。</p></div>
+      <div class="step"><span class="snum">02</span><h4>治理与收敛</h4><p>用分级、抑制、静默与订阅规则治理噪音，让关键告警浮现。</p></div>
+      <div class="step"><span class="snum">03</span><h4>响应与闭环</h4><p>值班大屏定位当班人，认领、屏蔽、自愈与通知一句话完成。</p></div>
+      <div class="step"><span class="snum">04</span><h4>复盘与沉淀</h4><p>事故链还原，AI 生成复盘报告，处置经验写入运维知识库。</p></div>
+      <div class="step"><span class="snum">05</span><h4>规模化管理</h4><p>多租户、权限、审计与定时报告，支撑多团队多环境长期运营。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 可信证据 ============ -->
+<section class="section dark-band" id="evidence">
+  <div class="wrap">
+    <div class="sec-head center light reveal">
+      <span class="kicker">BUILT IN THE OPEN</span>
+      <h2 class="sec-title">不靠口号，用真实信号建立信任</h2>
+      <p class="sec-desc">开源协议、公开代码、透明架构——你可以自己验证每一个承诺。</p>
+    </div>
+    <div class="ev-grid reveal">
+      <div class="ev"><strong>Apache 2.0</strong><span>开源协议 · 可自由使用与二次开发</span></div>
+      <div class="ev"><strong>40+</strong><span>数据源与信号类型接入能力</span></div>
+      <div class="ev"><strong>amd64 / arm64</strong><span>双架构镜像 · 信创环境友好</span></div>
+      <div class="ev"><strong>RBAC + 审计</strong><span>多租户权限树与全量操作留痕</span></div>
+    </div>
+    <div class="ev-actions reveal">
+      <a class="btn btn-primary" href="https://github.com/watch-owl/WatchOwl" target="_blank" rel="noopener">查看源代码 <svg class="ic"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn-outline-light" href="#docs">阅读文档 <svg class="ic"><use href="#i-book"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 现在开始 ============ -->
+<section class="section" id="start">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <span class="kicker">GET STARTED</span>
+      <h2 class="sec-title">从你手上的环境开始</h2>
+      <p class="sec-desc">不需要先学完所有功能。选择最符合你当前状态的入口，目标都是让下一场故障更快恢复。</p>
+    </div>
+    <div class="cards-4 start-cards">
+      <a class="start-card reveal" href="#docs">
+        <span class="sc-icon indigo"><svg class="ic"><use href="#i-download"/></svg></span>
+        <h3>本地快速部署</h3><p>Docker Compose 或 Kubernetes Helm 一键起服务。</p>
+        <span class="sc-arrow"><svg class="ic"><use href="#i-arrow"/></svg></span>
+      </a>
+      <a class="start-card reveal" href="#docs">
+        <span class="sc-icon cyan"><svg class="ic"><use href="#i-activity"/></svg></span>
+        <h3>接入第一个数据源</h3><p>填地址、连通性自检，5 分钟看到第一张图。</p>
+        <span class="sc-arrow"><svg class="ic"><use href="#i-arrow"/></svg></span>
+      </a>
+      <a class="start-card reveal" href="#docs">
+        <span class="sc-icon amber"><svg class="ic"><use href="#i-bell"/></svg></span>
+        <h3>导入告警规则模板</h3><p>从现成模板开始，再按业务调整阈值与通知。</p>
+        <span class="sc-arrow"><svg class="ic"><use href="#i-arrow"/></svg></span>
+      </a>
+      <a class="start-card reveal" href="#docs">
+        <span class="sc-icon violet"><svg class="ic"><use href="#i-ai"/></svg></span>
+        <h3>体验 ChatOps</h3><p>接入钉钉 / 飞书机器人，用对话查告警。</p>
+        <span class="sc-arrow"><svg class="ic"><use href="#i-arrow"/></svg></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="section alt" id="faq">
+  <div class="wrap faq-wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">FAQ</span>
+      <h2 class="sec-title">开始前你可能想问</h2>
+      <p class="sec-desc">把边界说清楚，再决定是否长期使用。</p>
+    </div>
+    <div class="faq-list reveal">
+      <details open><summary>WatchOwl 和 Prometheus / Grafana 是替代关系吗？<svg class="ic"><use href="#i-chev"/></svg></summary><p>不是替代，而是补齐治理层。WatchOwl 向下纳管 Prometheus、Loki、SkyWalking 等已有数据源，数据零迁移；向上提供规则治理、故障中心、值班响应与 AI 运维，让你不必在多个系统间切换。</p></details>
+      <details><summary>必须先懂 Kubernetes 才能使用吗？<svg class="ic"><use href="#i-chev"/></svg></summary><p>不需要。基础监控告警、数据源接入和通知配置都可以独立完成。Kubernetes 集群管理是可选扩展能力，按需启用即可。</p></details>
+      <details><summary>支持离线或内网环境吗？<svg class="ic"><use href="#i-chev"/></svg></summary><p>支持。镜像提供 amd64 与 arm64 双架构，适配信创与国产化环境；数据源通过白名单与隧道机制访问，可部署在网络隔离的内网环境中。</p></details>
+      <details><summary>AI 能力依赖外部大模型吗？<svg class="ic"><use href="#i-chev"/></svg></summary><p>AI 助手用于语义解析、根因推测与报告生成。平台核心查询和告警判定走内置规则引擎，即使 AI 服务不可用，监控与响应能力也不掉线。</p></details>
+      <details><summary>权限和审计能做到什么粒度？<svg class="ic"><use href="#i-chev"/></svg></summary><p>提供多租户隔离、基于 API 路径的权限节点树与角色管理；高危操作（如脚本执行、数据删除）支持审批流，全量操作写入审计日志可追溯。</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 最终 CTA ============ -->
+<section class="cta" id="docs">
+  <div class="glow glow-c"></div>
+  <div class="wrap cta-inner reveal">
+    <h2>从一次告警开始，重建你的响应闭环</h2>
+    <p>接入第一个数据源，导入第一套规则模板，让下一场故障的恢复时间变短。</p>
+    <div class="cta-actions">
+      <a class="btn btn-primary btn-lg" href="https://github.com/watch-owl/WatchOwl" target="_blank" rel="noopener">在 GitHub 上了解 <svg class="ic"><use href="#i-github"/></svg></a>
+      <a class="btn btn-outline-light btn-lg" href="#top">回到顶部 <svg class="ic"><use href="#i-arrow"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 页脚 ============ -->
+<footer class="footer">
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <a class="brand" href="#top"><span class="logo"><svg><use href="#i-logo"/></svg></span><span>WatchOwl</span></a>
+      <p>云原生一体化运维平台<br/>监控告警 × 集群管理 × 智能运维</p>
+      <span class="license">Apache 2.0 License</span>
+    </div>
+    <div class="foot-col"><h4>平台</h4><a href="#capabilities">功能全景</a><a href="#scenarios">适用场景</a><a href="#value">平台价值</a><a href="#growth">成长路径</a></div>
+    <div class="foot-col"><h4>资源</h4><a href="#start">快速开始</a><a href="#faq">常见问题</a><a href="https://github.com/watch-owl/WatchOwl" target="_blank" rel="noopener">GitHub</a></div>
+    <div class="foot-col"><h4>社区</h4><a href="https://github.com/watch-owl/WatchOwl/issues" target="_blank" rel="noopener">问题反馈</a><a href="https://github.com/watch-owl/WatchOwl" target="_blank" rel="noopener">贡献代码</a><a href="#faq">联系我们</a></div>
+  </div>
+  <div class="wrap foot-bottom"><span>© 2026 WatchOwl. 让告警更早被看见，让故障更快被恢复。</span><span>Built for SRE & Platform Teams</span></div>
+</footer>
+
+<script src="assets/js/main.js"></script>
+</body>
+</html>
