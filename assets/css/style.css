@@ -1,11 +1,11 @@
 /* ============================================================
-   WatchOwl 官网样式
+   Opstrata 官网样式
    设计参考：Rainbond 官网（深色 Hero + 浅色内容 + 分层能力矩阵）
    ============================================================ */
 :root{
   --ink:#0f172a; --ink2:#334155; --ink3:#64748b; --muted:#94a3b8;
   --line:#e6eaf1; --bg:#ffffff; --soft:#f7f9fc; --soft2:#f1f5fb;
-  --primary:#4f46e5; --primary2:#7c3aed; --cyan:#0891b2; --amber:#d97706;
+  --primary:#3978e8; --primary2:#2c64c5; --cyan:#0891b2; --amber:#d97706;
   --violet:#7c3aed; --green:#059669;
   --navy:#080d1c; --navy2:#0d1428;
   --radius:16px; --radius-lg:22px; --maxw:1200px;
@@ -36,8 +36,8 @@ svg{width:1em;height:1em;display:block}
 .section.alt{background:var(--soft)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:1px solid transparent;border-radius:12px;padding:11px 20px;font-size:14.5px;font-weight:650;transition:all .22s;white-space:nowrap}
 .btn-lg{padding:14px 26px;font-size:15.5px;border-radius:14px}
-.btn-primary{background:linear-gradient(135deg,var(--primary),var(--primary2));color:#fff;box-shadow:0 10px 24px -8px rgba(79,70,229,.6)}
-.btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 34px -10px rgba(79,70,229,.7)}
+.btn-primary{background:linear-gradient(135deg,var(--primary),var(--primary2));color:#fff;box-shadow:0 10px 24px -8px rgba(57,120,232,.6)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 34px -10px rgba(57,120,232,.7)}
 .btn-ghost{border-color:var(--line);background:#fff;color:var(--ink2)}
 .btn-ghost:hover{border-color:var(--primary);color:var(--primary);transform:translateY(-2px)}
 .btn-outline-light{border-color:rgba(255,255,255,.35);color:#fff;background:transparent}
@@ -49,7 +49,7 @@ svg{width:1em;height:1em;display:block}
 .nav.scrolled{border-bottom-color:var(--line);box-shadow:0 8px 28px -18px rgba(15,23,42,.3)}
 .nav-inner{height:66px;display:flex;align-items:center;gap:30px}
 .brand{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
-.brand .logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--primary),var(--primary2));display:grid;place-items:center;color:#fff;box-shadow:0 6px 16px -4px rgba(79,70,229,.55)}
+.brand .logo{width:34px;height:34px;border-radius:10px;background:transparent;display:grid;place-items:center;color:var(--primary)}
 .brand .logo svg{width:21px;height:21px}
 .nav-links{display:flex;gap:26px;font-size:14.5px;color:var(--ink2);margin-left:auto}
 .nav-links a{position:relative;padding:6px 0;transition:color .2s}
@@ -65,13 +65,13 @@ svg{width:1em;height:1em;display:block}
 .hero{position:relative;overflow:hidden;background:var(--navy);color:#fff;padding:76px 0 0}
 .hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:52px 52px;mask-image:linear-gradient(to bottom,rgba(0,0,0,.9),transparent 92%);-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.9),transparent 92%)}
 .glow{position:absolute;border-radius:50%;filter:blur(110px);pointer-events:none}
-.glow-a{width:520px;height:520px;top:-140px;left:-120px;background:rgba(79,70,229,.35)}
-.glow-b{width:460px;height:460px;top:60px;right:-120px;background:rgba(124,58,237,.28)}
+.glow-a{width:520px;height:520px;top:-140px;left:-120px;background:rgba(57,120,232,.35)}
+.glow-b{width:460px;height:460px;top:60px;right:-120px;background:rgba(44,100,197,.28)}
 .hero-inner{position:relative;display:grid;grid-template-columns:1.02fr .98fr;gap:56px;align-items:center;padding-bottom:56px}
 .badge{display:inline-flex;align-items:center;gap:9px;padding:6px 14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);border-radius:100px;font-size:12.5px;color:#c7d2fe;letter-spacing:.02em}
 .badge .dot{width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 0 4px rgba(52,211,153,.16)}
 .hero h1{font-size:clamp(36px,4.6vw,60px);line-height:1.18;letter-spacing:-.035em;font-weight:850;margin:22px 0 20px}
-.hero h1 em{font-style:normal;background:linear-gradient(100deg,#818cf8,#c4b5fd 55%,#67e8f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero h1 em{font-style:normal;color:var(--primary)}
 .hero-desc{color:#a9b6d0;font-size:16.5px;max-width:590px;line-height:1.85}
 .hero-actions{display:flex;gap:13px;flex-wrap:wrap;margin-top:32px}
 .hero-trust{display:flex;gap:22px;flex-wrap:wrap;margin-top:28px;font-size:13.5px;color:#94a3b8}
@@ -146,7 +146,7 @@ svg{width:1em;height:1em;display:block}
 .tp-visual{min-height:240px}
 .mini-stack{background:linear-gradient(150deg,#f8fafc,#eef2ff);border:1px solid var(--line);border-radius:16px;padding:18px;min-height:220px;display:flex;flex-direction:column;justify-content:center;gap:14px}
 .ms-top{font-size:12px;font-weight:700;color:var(--ink2);display:flex;align-items:center;gap:8px}
-.ms-idot{width:8px;height:8px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 4px rgba(79,70,229,.12)}
+.ms-idot{width:8px;height:8px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 4px rgba(57,120,232,.12)}
 .ms-flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .ms-flow span{background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 11px;font-size:12px;color:var(--ink2);font-weight:600;box-shadow:0 2px 6px -3px rgba(15,23,42,.15)}
 .ms-flow b{color:var(--primary);font-size:14px}
@@ -218,7 +218,7 @@ svg{width:1em;height:1em;display:block}
 
 /* ---------- 深色证据带 ---------- */
 .dark-band{position:relative;background:var(--navy);color:#fff;overflow:hidden}
-.dark-band::before{content:"";position:absolute;width:600px;height:600px;border-radius:50%;background:rgba(79,70,229,.18);filter:blur(120px);top:-200px;right:-100px}
+.dark-band::before{content:"";position:absolute;width:600px;height:600px;border-radius:50%;background:rgba(57,120,232,.18);filter:blur(120px);top:-200px;right:-100px}
 .sec-head.light .kicker{color:#a5b4fc}.sec-head.light .kicker::before{background:linear-gradient(90deg,#818cf8,#67e8f9)}.sec-head.light .kicker::after{background:linear-gradient(90deg,#67e8f9,#818cf8)}
 .sec-head.light .sec-desc{color:#94a3b8}
 .ev-grid{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:38px}
@@ -242,7 +242,7 @@ svg{width:1em;height:1em;display:block}
 .faq-wrap .sec-head{margin-bottom:0;position:sticky;top:96px}
 .faq-list{display:grid;gap:12px}
 .faq-list details{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:box-shadow .2s,border-color .2s}
-.faq-list details[open]{border-color:#c7d2fe;box-shadow:0 12px 30px -22px rgba(79,70,229,.5)}
+.faq-list details[open]{border-color:#c7d2fe;box-shadow:0 12px 30px -22px rgba(57,120,232,.5)}
 .faq-list summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 22px;font-size:15px;font-weight:700;cursor:pointer;user-select:none}
 .faq-list summary::-webkit-details-marker{display:none}
 .faq-list summary .ic{width:18px;height:18px;color:var(--ink3);transition:transform .25s}
@@ -250,7 +250,7 @@ svg{width:1em;height:1em;display:block}
 .faq-list details p{padding:0 22px 20px;color:var(--ink3);font-size:14px;line-height:1.85;animation:fadeIn .3s}
 
 /* ---------- CTA ---------- */
-.cta{position:relative;overflow:hidden;background:linear-gradient(125deg,#1e1b4b,#312e81 55%,#4c1d95);color:#fff;padding:88px 0;text-align:center}
+.cta{position:relative;overflow:hidden;background:linear-gradient(125deg,#14294b,#1e4078 55%,var(--primary2));color:#fff;padding:88px 0;text-align:center}
 .glow-c{position:absolute;width:520px;height:520px;border-radius:50%;background:rgba(103,232,249,.18);filter:blur(110px);top:-160px;left:50%;transform:translateX(-50%)}
 .cta-inner{position:relative}
 .cta h2{font-size:clamp(28px,3.8vw,44px);font-weight:850;letter-spacing:-.02em;margin-bottom:14px}

@@ -3,18 +3,19 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>WatchOwl · 云原生一体化运维平台</title>
-<meta name="description" content="WatchOwl 把监控告警、集群管理、自动化与 AI 运维收进同一个控制台。让告警更早被看见，让故障更快被恢复。" />
+<title>Opstrata · 一体化运维与研发交付平台</title>
+<meta name="description" content="Opstrata 将基础设施、监控告警、自动化、AI 辅助运维与源码构建、制品发布收进统一控制台，连接运维与研发交付。" />
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
 <link rel="stylesheet" href="assets/css/style.css" />
 </head>
 <body>
 
 <!-- ============ SVG 图标精灵 ============ -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-logo" viewBox="0 0 32 32">
-    <path d="M6 7l5 4h10l5-4-1.6 9.2c-.5 3-3 5.2-6.1 5.2h-4.6c-3.1 0-5.6-2.2-6.1-5.2L6 7z" fill="currentColor"/>
-    <circle cx="12" cy="15" r="2.1" fill="#fff"/><circle cx="20" cy="15" r="2.1" fill="#fff"/>
-    <path d="M14 20l2 2 2-2" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  <symbol id="i-logo" viewBox="0 0 64 64">
+    <path d="M32 6 55 19v6H42L32 19.35 22 25H9v-6L32 6Z" fill="currentColor"/>
+    <path d="M9 29h10v6H9zM45 29h10v6H45z" fill="currentColor"/>
+    <path d="M9 39h13l10 5.65L42 39h13v6L32 58 9 45v-6Z" fill="currentColor"/>
   </symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6l6 6-6 6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -41,9 +42,9 @@
 <!-- ============ 顶部导航 ============ -->
 <header class="nav" id="nav">
   <div class="wrap nav-inner">
-    <a class="brand" href="#top" aria-label="WatchOwl 首页">
+    <a class="brand" href="#top" aria-label="Opstrata 首页">
       <span class="logo"><svg><use href="#i-logo"/></svg></span>
-      <span>WatchOwl</span>
+      <span>Opstrata</span>
     </a>
     <nav class="nav-links" id="navLinks">
       <a href="#paths">快速开始</a>
@@ -53,7 +54,7 @@
       <a href="#docs">文档</a>
     </nav>
     <div class="nav-cta">
-      <a class="btn btn-ghost hide-sm" href="https://github.com/watch-owl/WatchOwl" target="_blank" rel="noopener"><svg class="ic"><use href="#i-github"/></svg> GitHub</a>
+      <a class="btn btn-ghost hide-sm" href="https://github.com/xpriju/Opstrata" target="_blank" rel="noopener"><svg class="ic"><use href="#i-github"/></svg> GitHub</a>
       <a class="btn btn-primary" href="#start">快速开始 <svg class="ic"><use href="#i-arrow"/></svg></a>
       <button class="menu-toggle" id="menuToggle" aria-label="菜单"><svg class="ic"><use href="#i-menu"/></svg></button>
     </div>
@@ -67,8 +68,8 @@
   <div class="wrap hero-inner">
     <div class="hero-copy reveal">
       <span class="badge"><span class="dot"></span> 开源 · Apache 2.0 · 支持 amd64 / arm64</span>
-      <h1>把监控、告警与运维<br/><em>收进同一个控制台</em></h1>
-      <p class="hero-desc">WatchOwl 是一个云原生一体化运维平台。向下纳管指标、日志、链路与基础设施，向上支撑告警治理、值班响应与 AI 运维——让你从「看得见」走到「修得快」。</p>
+      <h1>统一运维与研发交付<br/><em>一个控制台贯通全程</em></h1>
+      <p class="hero-desc">Opstrata 面向运维、SRE 与研发团队，连接基础设施、观测告警、自动化和研发交付。从资源纳管、故障响应到源码构建、制品发布，以统一控制台支撑协作与 AI 辅助运维。</p>
       <div class="hero-actions">
         <a class="btn btn-primary btn-lg" href="#start">快速开始 <svg class="ic"><use href="#i-arrow"/></svg></a>
         <a class="btn btn-ghost btn-lg" href="#capabilities">了解平台能力 <svg class="ic"><use href="#i-play"/></svg></a>
@@ -82,7 +83,7 @@
 
     <div class="hero-visual reveal">
       <div class="window">
-        <div class="win-bar"><span class="win-dots"><i></i><i></i><i></i></span><span class="win-title">WatchOwl · 故障中心</span><span class="win-status"><span class="pulse"></span> 运行中</span></div>
+        <div class="win-bar"><span class="win-dots"><i></i><i></i><i></i></span><span class="win-title">Opstrata · 故障中心</span><span class="win-status"><span class="pulse"></span> 运行中</span></div>
         <div class="win-body">
           <div class="mock-kpis">
             <div class="mkpi"><label>活跃告警</label><strong class="warn">12</strong><small>较昨日 -18%</small></div>
@@ -163,7 +164,7 @@
     <div class="sec-head reveal">
       <span class="kicker">USE CASES</span>
       <h2 class="sec-title">同一个底座，四种典型落地场景</h2>
-      <p class="sec-desc">点击切换，看看 WatchOwl 具体解决了什么问题。所有场景共用同一套平台能力。</p>
+      <p class="sec-desc">点击切换，看看 Opstrata 具体解决了什么问题。所有场景共用同一套平台能力。</p>
     </div>
     <div class="tabs reveal" id="scenarioTabs">
       <div class="tab-bar" role="tablist">
@@ -177,7 +178,7 @@
           <div class="tp-copy">
             <span class="tp-kicker">场景一 · 治理层补齐</span>
             <h3>数据栈已经搭好，只缺一层统一治理</h3>
-            <p>指标和日志都在，但规则散落在多个 YAML、通知靠群消息、事件处理没有统一入口。WatchOwl 在数据栈之上收拢规则、通知与事件，数据源零迁移。</p>
+            <p>指标和日志都在，但规则散落在多个 YAML、通知靠群消息、事件处理没有统一入口。Opstrata 在数据栈之上收拢规则、通知与事件，数据源零迁移。</p>
             <ul class="checks">
               <li><svg class="ic"><use href="#i-check"/></svg> 规则、模板、抑制、静默集中管理</li>
               <li><svg class="ic"><use href="#i-check"/></svg> 故障中心按业务域收敛事件</li>
@@ -186,7 +187,7 @@
           </div>
           <div class="tp-visual">
             <div class="mini-stack">
-              <div class="ms-top"><span class="ms-idot"></span> 统一治理层 · WatchOwl</div>
+              <div class="ms-top"><span class="ms-idot"></span> 统一治理层 · Opstrata</div>
               <div class="ms-flow"><span>数据源</span><b>→</b><span>规则评估</span><b>→</b><span>故障中心</span><b>→</b><span>通知值班</span></div>
               <div class="ms-foot">接入 Prometheus / Loki / ES / SkyWalking，无需改动现有采集链路</div>
             </div>
@@ -261,9 +262,9 @@
 <section class="section" id="value">
   <div class="wrap">
     <div class="sec-head center reveal">
-      <span class="kicker">WHY WATCHOWL</span>
+      <span class="kicker">WHY OPSTRATA</span>
       <h2 class="sec-title">一个平台，贯穿从信号到恢复的每一层</h2>
-      <p class="sec-desc">WatchOwl 不只是让告警弹出来。它把采集、评估、收敛、通知、处置与沉淀组织成一条连续链路，让每一次故障都留下可复用的经验。</p>
+      <p class="sec-desc">Opstrata 不只是让告警弹出来。它把采集、评估、收敛、通知、处置与沉淀组织成一条连续链路，让每一次故障都留下可复用的经验。</p>
     </div>
 
     <div class="journey reveal">
@@ -287,7 +288,7 @@
       </div>
       <div class="cmp-vs">VS</div>
       <div class="cmp-col new">
-        <div class="cmp-head"><span class="cmp-tag">WatchOwl</span><h3>得到一套可持续运维的响应体系</h3></div>
+        <div class="cmp-head"><span class="cmp-tag">Opstrata</span><h3>得到一套可持续运维的响应体系</h3></div>
         <ul>
           <li><svg class="ic"><use href="#i-check"/></svg> 规则模板一键复用，分级与变更全程留痕</li>
           <li><svg class="ic"><use href="#i-check"/></svg> 订阅、静默、送达统计让噪音可被量化治理</li>
@@ -305,7 +306,7 @@
     <div class="sec-head reveal">
       <span class="kicker">PLATFORM CAPABILITIES</span>
       <h2 class="sec-title">平台功能全景</h2>
-      <p class="sec-desc">从数据接入到故障闭环，一个平台全链路覆盖。三层能力按需启用，不必一次学会所有功能。</p>
+      <p class="sec-desc">从数据接入、故障闭环到构建发布，一个平台贯通运维与研发交付。三层能力按需启用，不必一次学会所有功能。</p>
     </div>
 
     <div class="cap-layer reveal">
@@ -331,12 +332,16 @@
     </div>
 
     <div class="cap-layer reveal">
-      <div class="layer-label l3"><b>L3</b><span>扩展层<small>自动化与 AI</small></span></div>
+      <div class="layer-label l3"><b>L3</b><span>扩展层<small>自动化、交付与 AI</small></span></div>
       <div class="layer-grid g4">
         <div class="cap-item"><svg class="ic"><use href="#i-ai"/></svg><span>ChatOps 助手</span><small>自然语言运维</small></div>
         <div class="cap-item"><svg class="ic"><use href="#i-play"/></svg><span>剧本编排</span><small>Ansible / 自愈</small></div>
         <div class="cap-item"><svg class="ic"><use href="#i-shield"/></svg><span>审批与审计</span><small>高危操作留痕</small></div>
         <div class="cap-item"><svg class="ic"><use href="#i-book"/></svg><span>知识库与报告</span><small>复盘 / 日报周报</small></div>
+        <div class="cap-item"><svg class="ic"><use href="#i-terminal"/></svg><span>源码与流水线</span><small>源码管理 / 原生 Go 流水线</small></div>
+        <div class="cap-item"><svg class="ic"><use href="#i-cluster"/></svg><span>构建机与探针</span><small>构建执行 / 探针管理</small></div>
+        <div class="cap-item"><svg class="ic"><use href="#i-layers"/></svg><span>制品与发布目标</span><small>制品管理 / 发布目标</small></div>
+        <div class="cap-item"><svg class="ic"><use href="#i-shield"/></svg><span>质量证据与晋级</span><small>质量证据 / 晋级审批</small></div>
       </div>
     </div>
   </div>
@@ -375,7 +380,7 @@
       <div class="ev"><strong>RBAC + 审计</strong><span>多租户权限树与全量操作留痕</span></div>
     </div>
     <div class="ev-actions reveal">
-      <a class="btn btn-primary" href="https://github.com/watch-owl/WatchOwl" target="_blank" rel="noopener">查看源代码 <svg class="ic"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn-primary" href="https://github.com/xpriju/Opstrata" target="_blank" rel="noopener">查看源代码 <svg class="ic"><use href="#i-arrow"/></svg></a>
       <a class="btn btn-outline-light" href="#docs">阅读文档 <svg class="ic"><use href="#i-book"/></svg></a>
     </div>
   </div>
@@ -423,7 +428,7 @@
       <p class="sec-desc">把边界说清楚，再决定是否长期使用。</p>
     </div>
     <div class="faq-list reveal">
-      <details open><summary>WatchOwl 和 Prometheus / Grafana 是替代关系吗？<svg class="ic"><use href="#i-chev"/></svg></summary><p>不是替代，而是补齐治理层。WatchOwl 向下纳管 Prometheus、Loki、SkyWalking 等已有数据源，数据零迁移；向上提供规则治理、故障中心、值班响应与 AI 运维，让你不必在多个系统间切换。</p></details>
+      <details open><summary>Opstrata 和 Prometheus / Grafana 是替代关系吗？<svg class="ic"><use href="#i-chev"/></svg></summary><p>不是替代，而是补齐治理层。Opstrata 向下纳管 Prometheus、Loki、SkyWalking 等已有数据源，数据零迁移；向上提供规则治理、故障中心、值班响应与 AI 运维，让你不必在多个系统间切换。</p></details>
       <details><summary>必须先懂 Kubernetes 才能使用吗？<svg class="ic"><use href="#i-chev"/></svg></summary><p>不需要。基础监控告警、数据源接入和通知配置都可以独立完成。Kubernetes 集群管理是可选扩展能力，按需启用即可。</p></details>
       <details><summary>支持离线或内网环境吗？<svg class="ic"><use href="#i-chev"/></svg></summary><p>支持。镜像提供 amd64 与 arm64 双架构，适配信创与国产化环境；数据源通过白名单与隧道机制访问，可部署在网络隔离的内网环境中。</p></details>
       <details><summary>AI 能力依赖外部大模型吗？<svg class="ic"><use href="#i-chev"/></svg></summary><p>AI 助手用于语义解析、根因推测与报告生成。平台核心查询和告警判定走内置规则引擎，即使 AI 服务不可用，监控与响应能力也不掉线。</p></details>
@@ -436,10 +441,10 @@
 <section class="cta" id="docs">
   <div class="glow glow-c"></div>
   <div class="wrap cta-inner reveal">
-    <h2>从一次告警开始，重建你的响应闭环</h2>
-    <p>接入第一个数据源，导入第一套规则模板，让下一场故障的恢复时间变短。</p>
+    <h2>从资源到发布，贯通运维与交付闭环</h2>
+    <p>接入基础设施与观测信号，建立故障响应，再连接源码构建、制品发布与变更审批。</p>
     <div class="cta-actions">
-      <a class="btn btn-primary btn-lg" href="https://github.com/watch-owl/WatchOwl" target="_blank" rel="noopener">在 GitHub 上了解 <svg class="ic"><use href="#i-github"/></svg></a>
+      <a class="btn btn-primary btn-lg" href="https://github.com/xpriju/Opstrata" target="_blank" rel="noopener">在 GitHub 上了解 <svg class="ic"><use href="#i-github"/></svg></a>
       <a class="btn btn-outline-light btn-lg" href="#top">回到顶部 <svg class="ic"><use href="#i-arrow"/></svg></a>
     </div>
   </div>
@@ -449,15 +454,15 @@
 <footer class="footer">
   <div class="wrap foot-grid">
     <div class="foot-brand">
-      <a class="brand" href="#top"><span class="logo"><svg><use href="#i-logo"/></svg></span><span>WatchOwl</span></a>
-      <p>云原生一体化运维平台<br/>监控告警 × 集群管理 × 智能运维</p>
+      <a class="brand" href="#top"><span class="logo"><svg><use href="#i-logo"/></svg></span><span>Opstrata</span></a>
+      <p>一体化运维与研发交付平台<br/>基础设施 × 自动化 × 研发交付</p>
       <span class="license">Apache 2.0 License</span>
     </div>
     <div class="foot-col"><h4>平台</h4><a href="#capabilities">功能全景</a><a href="#scenarios">适用场景</a><a href="#value">平台价值</a><a href="#growth">成长路径</a></div>
-    <div class="foot-col"><h4>资源</h4><a href="#start">快速开始</a><a href="#faq">常见问题</a><a href="https://github.com/watch-owl/WatchOwl" target="_blank" rel="noopener">GitHub</a></div>
-    <div class="foot-col"><h4>社区</h4><a href="https://github.com/watch-owl/WatchOwl/issues" target="_blank" rel="noopener">问题反馈</a><a href="https://github.com/watch-owl/WatchOwl" target="_blank" rel="noopener">贡献代码</a><a href="#faq">联系我们</a></div>
+    <div class="foot-col"><h4>资源</h4><a href="#start">快速开始</a><a href="#faq">常见问题</a><a href="https://github.com/xpriju/Opstrata" target="_blank" rel="noopener">GitHub</a></div>
+    <div class="foot-col"><h4>社区</h4><a href="https://github.com/xpriju/Opstrata/issues" target="_blank" rel="noopener">问题反馈</a><a href="https://github.com/xpriju/Opstrata" target="_blank" rel="noopener">贡献代码</a><a href="#faq">联系我们</a></div>
   </div>
-  <div class="wrap foot-bottom"><span>© 2026 WatchOwl. 让告警更早被看见，让故障更快被恢复。</span><span>Built for SRE & Platform Teams</span></div>
+  <div class="wrap foot-bottom"><span>© 2026 Opstrata. 统一运维与研发交付，让协作贯通全程。</span><span>Built for SRE, Platform & Development Teams</span></div>
 </footer>
 
 <script src="assets/js/main.js"></script>
