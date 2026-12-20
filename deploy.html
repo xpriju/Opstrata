@@ -6,7 +6,7 @@
 <title>部署 Opstrata · Docker Compose / Kubernetes / Helm</title>
 <meta name="description" content="三种方式部署 Opstrata：Docker Compose 快速体验，Kubernetes 一体化清单单命令落盘，Helm Chart 生产级参数化部署，附完整 YAML 清单。" />
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
-<link rel="stylesheet" href="assets/css/style.css?v=20261220b" />
+<link rel="stylesheet" href="assets/css/style.css?v=20261220c" />
 </head>
 <body>
 
@@ -32,9 +32,9 @@
   <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5l5 5 5-5M4 19h16" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 019.5 3.5a8.5 8.5 0 1011 11z" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linejoin="round"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round"/></symbol>
 </svg>
-
-<!-- ============ 顶部导航 ============ -->
 <header class="nav" id="nav">
   <div class="wrap nav-inner">
     <a class="brand" href="index.html" aria-label="Opstrata 首页">
@@ -45,13 +45,14 @@
       <a href="index.html">首页</a>
       <a href="index.html#capabilities">功能全景</a>
       <a href="index.html#scenarios">适用场景</a>
-      <a href="index.html#value">平台价值</a>
       <a href="deploy.html" class="active">部署</a>
       <a href="index.html#faq">常见问题</a>
+      <a href="about.html">关于我们</a>
     </nav>
     <div class="nav-cta">
+      <button class="theme-toggle" id="themeToggle" aria-label="切换深浅色主题" title="切换深浅色主题"><svg class="ic tt-moon"><use href="#i-moon"/></svg><svg class="ic tt-sun"><use href="#i-sun"/></svg></button>
       <a class="btn btn-ghost hide-sm" href="https://github.com/xpriju/Opstrata" target="_blank" rel="noopener"><svg class="ic"><use href="#i-github"/></svg> GitHub</a>
-      <a class="btn btn-primary" href="#ways">开始部署 <svg class="ic"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn-primary" href="http://124.223.113.162:30593" target="_blank" rel="noopener">在线演示 <svg class="ic"><use href="#i-arrow"/></svg></a>
       <button class="menu-toggle" id="menuToggle" aria-label="菜单"><svg class="ic"><use href="#i-menu"/></svg></button>
     </div>
   </div>
@@ -2534,7 +2535,8 @@ nodeShell:
   <div class="wrap foot-bottom"><span>© 2026 Opstrata. 统一运维与研发交付，让协作贯通全程。</span><span>Built for SRE, Platform &amp; Development Teams</span></div>
 </footer>
 
-<script src="assets/js/main.js?v=20261220b"></script>
+<script>try{var t=localStorage.getItem("ops-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<script src="assets/js/main.js?v=20261220c"></script>
 <script>
 (function () {
   "use strict";

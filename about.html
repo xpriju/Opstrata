@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>关于我们 · Opstrata 与技术小公举</title>
+<meta name="description" content="了解 Opstrata 背后的故事与技术小公举：为什么做这个平台、设计理念与未来方向。" />
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+<link rel="stylesheet" href="assets/css/style.css?v=20261220c" />
+<script>try{var t=localStorage.getItem("ops-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+
+<!-- ============ SVG 图标精灵 ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-logo" viewBox="0 0 64 64">
+    <path d="M32 6 55 19v6H42L32 19.35 22 25H9v-6L32 6Z" fill="currentColor"/>
+    <path d="M9 29h10v6H9zM45 29h10v6H45z" fill="currentColor"/>
+    <path d="M9 39h13l10 5.65L42 39h13v6L32 58 9 45v-6Z" fill="currentColor"/>
+  </symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6l6 6-6 6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5zm-9 9l9 5 9-5m-18 4l9 5 9-5" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-cluster" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="5" rx="1.3" stroke="currentColor" stroke-width="1.6" fill="none"/><rect x="2" y="17" width="6" height="5" rx="1.3" stroke="currentColor" stroke-width="1.6" fill="none"/><rect x="16" y="17" width="6" height="5" rx="1.3" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M12 7.5v5M5 17v-4.5h14V17" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.5l8 3v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10v-6l8-3z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4.5h6a3 3 0 013 3V21a3 3 0 00-3-3H4V4.5zm16 0h-6a3 3 0 00-3 3V21a3 3 0 013-3h6V4.5z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 1112 0c0 6 2 7 2 7H4s2-1 2-7zm4 10a2 2 0 004 0" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M12 7v5l3.5 2" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M7 9l3 3-3 3m6 0h4" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path d="M12 2a10 10 0 00-3.2 19.5c.5.1.7-.2.7-.5v-2c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.6 1 1.6 1 1 1.7 2.5 1.2 3.1.9.1-.7.4-1.2.7-1.5-2.3-.3-4.7-1.2-4.7-5.2 0-1.2.4-2.1 1.1-2.9-.1-.3-.5-1.4.1-2.9 0 0 .9-.3 2.9 1.1a9.8 9.8 0 015.2 0c2-1.4 2.9-1.1 2.9-1.1.6 1.5.2 2.6.1 2.9.7.8 1.1 1.7 1.1 2.9 0 4-2.4 4.9-4.7 5.2.4.3.7 1 .7 2v2.6c0 .3.2.6.7.5A10 10 0 0012 2z" fill="currentColor"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5S3.5 15 3.5 9A4.7 4.7 0 0112 6.2 4.7 4.7 0 0120.5 9c0 6-8.5 11.5-8.5 11.5z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 019.5 3.5a8.5 8.5 0 1011 11z" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linejoin="round"/></symbol>
+</svg>
+
+<!-- ============ 顶部导航 ============ -->
+<header class="nav" id="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html" aria-label="Opstrata 首页">
+      <span class="logo"><svg><use href="#i-logo"/></svg></span>
+      <span>Opstrata</span>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="index.html">首页</a>
+      <a href="index.html#capabilities">功能全景</a>
+      <a href="index.html#scenarios">适用场景</a>
+      <a href="deploy.html">部署</a>
+      <a href="index.html#faq">常见问题</a>
+      <a href="about.html" class="active">关于我们</a>
+    </nav>
+    <div class="nav-cta">
+      <button class="theme-toggle" id="themeToggle" aria-label="切换深浅色主题" title="切换深浅色主题"><svg class="ic tt-moon"><use href="#i-moon"/></svg><svg class="ic tt-sun"><use href="#i-sun"/></svg></button>
+      <a class="btn btn-ghost hide-sm" href="https://github.com/xpriju/Opstrata" target="_blank" rel="noopener"><svg class="ic"><use href="#i-github"/></svg> GitHub</a>
+      <a class="btn btn-primary" href="http://124.223.113.162:30593" target="_blank" rel="noopener">在线演示 <svg class="ic"><use href="#i-arrow"/></svg></a>
+      <button class="menu-toggle" id="menuToggle" aria-label="菜单"><svg class="ic"><use href="#i-menu"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<!-- ============ Hero ============ -->
+<section class="dep-hero">
+  <div class="wrap">
+    <span class="dep-badge"><svg class="ic"><use href="#i-heart"/></svg> 独立开发 · 开源驱动 · 长期维护</span>
+    <h1>关于 Opstrata<br/><em>和它背后的技术小公举</em></h1>
+    <p>一个想认真做很久的开源运维平台，和一位想把产品做好的独立开发者。</p>
+  </div>
+</section>
+
+<!-- ============ 我是谁 ============ -->
+<section class="section">
+  <div class="wrap">
+    <div class="about-card reveal">
+      <div class="about-avatar">公</div>
+      <div>
+        <h3>你好，我是技术小公举 👋</h3>
+        <div class="about-role">Opstrata 作者 · 运维与平台工程方向独立开发者</div>
+        <p>多年一线运维与 SRE 工作：值守过大促凌晨的告警群，也在多机房多团队的环境里收拢过散落一地的工具链。相信好的平台不该只有大厂才用得起，所以把多年沉淀的运维经验做成了一套开箱即用的开源平台。</p>
+        <p>Opstrata 从第一行代码到现在，产品交互、后端架构、前端体验、部署清单、官网页面都出自同一双手——慢一点没关系，每一处细节都自己过一遍，这是我对开源作品的态度。</p>
+        <div class="about-tags">
+          <span>Kubernetes</span><span>Prometheus 生态</span><span>Go / React</span><span>SRE 实践</span><span>开源长期主义</span><span>AI 辅助运维</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 为什么做 ============ -->
+<section class="section alt">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">WHY OPSTRATA</span>
+      <h2 class="sec-title">为什么做这个平台</h2>
+      <p class="sec-desc">监控、日志、告警、CI/CD 每个领域都有优秀工具，但团队真正的时间都花在工具之间的缝上。</p>
+    </div>
+    <div class="value-grid">
+      <div class="value-card reveal">
+        <span class="pc-icon indigo"><svg class="ic"><use href="#i-layers"/></svg></span>
+        <h4>把缝隙缝起来</h4>
+        <p>告警在一个系统、事件在另一个系统、发布又在第三个。Opstrata 用统一控制台把接入、治理、响应、交付连成闭环，而不是再造一个数据孤岛。</p>
+      </div>
+      <div class="value-card reveal">
+        <span class="pc-icon cyan"><svg class="ic"><use href="#i-bolt"/></svg></span>
+        <h4>十分钟就有结果</h4>
+        <p>数据源零迁移、三种部署方式、内置规则模板。先用十分钟拿到结果，再逐步沉淀治理能力——工具应该立刻证明自己的价值。</p>
+      </div>
+      <div class="value-card reveal">
+        <span class="pc-icon green"><svg class="ic"><use href="#i-shield"/></svg></span>
+        <h4>可审计可信赖</h4>
+        <p>多租户权限、高危操作审批、全量操作留痕。运维平台握着生产环境的钥匙，透明与可追溯不是加分项，是底线。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 里程碑 ============ -->
+<section class="section">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">MILESTONES</span>
+      <h2 class="sec-title">这个项目的成长线</h2>
+      <p class="sec-desc">一个人的项目也能走很远，只要每一步都踩得扎实。</p>
+    </div>
+    <div class="steps reveal">
+      <div class="step"><span class="snum">01</span><h4>从运维实践出发</h4><p>把多年值守、排障、发布的真实痛点整理成产品蓝图，而不是照抄别人的功能清单。</p></div>
+      <div class="step"><span class="snum">02</span><h4>核心平台成型</h4><p>数据源接入、告警治理、故障中心、值班响应一条链路跑通，支撑真实业务。</p></div>
+      <div class="step"><span class="snum">03</span><h4>交付与 AI 补全</h4><p>源码构建、制品发布接入闭环；ChatOps 助手让日常运维可以用对话完成。</p></div>
+      <div class="step"><span class="snum">04</span><h4>开源与共建</h4><p>Apache 2.0 完全开源，部署清单与文档全部公开，欢迎每一个人参与共建。</p></div>
+      <div class="step"><span class="snum">05</span><h4>持续演进</h4><p>双架构镜像、更多数据源、更强的 AI 能力——路线图在仓库里公开推进。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA ============ -->
+<section class="section alt">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <span class="kicker">GET INVOLVED</span>
+      <h2 class="sec-title">一起把它做得更好</h2>
+      <p class="sec-desc">无论是提一个 Issue、报一个 Bug，还是只是上来体验十分钟，都是对独立开源最实际的支持。</p>
+    </div>
+    <div class="ev-actions reveal">
+      <a class="btn btn-primary" href="https://github.com/xpriju/Opstrata" target="_blank" rel="noopener">去 GitHub 点个 Star <svg class="ic"><use href="#i-github"/></svg></a>
+      <a class="btn btn-ghost" href="http://124.223.113.162:30593" target="_blank" rel="noopener">先体验在线演示 <svg class="ic"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn-ghost" href="https://github.com/xpriju/Opstrata/issues" target="_blank" rel="noopener">反馈问题与建议 <svg class="ic"><use href="#i-bell"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 页脚 ============ -->
+<footer class="footer">
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <a class="brand" href="index.html"><span class="logo"><svg><use href="#i-logo"/></svg></span><span>Opstrata</span></a>
+      <p>一体化运维与研发交付平台<br/>基础设施 × 自动化 × 研发交付</p>
+      <span class="license">Apache 2.0 License</span>
+    </div>
+    <div class="foot-col"><h4>平台</h4><a href="index.html#capabilities">功能全景</a><a href="index.html#scenarios">适用场景</a><a href="index.html#value">平台价值</a></div>
+    <div class="foot-col"><h4>资源</h4><a href="deploy.html">部署指南</a><a href="index.html#start">快速开始</a><a href="index.html#faq">常见问题</a><a href="http://124.223.113.162:30593" target="_blank" rel="noopener">在线演示</a></div>
+    <div class="foot-col"><h4>社区</h4><a href="https://github.com/xpriju/Opstrata/issues" target="_blank" rel="noopener">问题反馈</a><a href="https://github.com/xpriju/Opstrata" target="_blank" rel="noopener">贡献代码</a><a href="about.html">关于我们</a></div>
+  </div>
+  <div class="wrap foot-bottom"><span>© 2026 Opstrata · 由技术小公举用心构建</span><span>Built for SRE, Platform &amp; Development Teams</span></div>
+</footer>
+
+<script src="assets/js/main.js?v=20261220c"></script>
+</body>
+</html>

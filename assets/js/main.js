@@ -77,4 +77,32 @@
       details.forEach(function (other) { if (other !== d) other.open = false; });
     });
   });
+
+  /* ---------- 6. 暗色 / 亮色主题切换 ---------- */
+  var themeBtn = document.getElementById("themeToggle");
+  function applyTheme(t) {
+    document.documentElement.setAttribute("data-theme", t);
+    try { localStorage.setItem("ops-theme", t); } catch (e) {}
+  }
+  if (themeBtn) {
+    themeBtn.addEventListener("click", function () {
+      var dark = document.documentElement.getAttribute("data-theme") === "dark";
+      applyTheme(dark ? "light" : "dark");
+    });
+  }
+
+  /* ---------- 7. 演示账号复制 ---------- */
+  var demoCopy = document.getElementById("demoCopy");
+  if (demoCopy) {
+    demoCopy.addEventListener("click", function () {
+      var text = "账号 demo / 密码 Opstrata";
+      var done = function () {
+        demoCopy.textContent = "✓ 已复制";
+        setTimeout(function () { demoCopy.textContent = "复制账号密码"; }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, done);
+      } else { done(); }
+    });
+  }
 })();

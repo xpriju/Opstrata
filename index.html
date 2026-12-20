@@ -6,7 +6,7 @@
 <title>Opstrata · 一体化运维与研发交付平台</title>
 <meta name="description" content="Opstrata 将基础设施、监控告警、自动化、AI 辅助运维与源码构建、制品发布收进统一控制台，连接运维与研发交付。" />
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
-<link rel="stylesheet" href="assets/css/style.css?v=20261220b" />
+<link rel="stylesheet" href="assets/css/style.css?v=20261220c" />
 </head>
 <body>
 
@@ -37,6 +37,8 @@
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5l5 5 5-5M4 19h16" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 019.5 3.5a8.5 8.5 0 1011 11z" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linejoin="round"/></symbol>
 </svg>
 
 <!-- ============ 顶部导航 ============ -->
@@ -50,13 +52,14 @@
       <a href="index.html" class="active">首页</a>
       <a href="#capabilities">功能全景</a>
       <a href="#scenarios">适用场景</a>
-      <a href="#value">平台价值</a>
       <a href="deploy.html">部署</a>
       <a href="#faq">常见问题</a>
+      <a href="about.html">关于我们</a>
     </nav>
     <div class="nav-cta">
+      <button class="theme-toggle" id="themeToggle" aria-label="切换深浅色主题" title="切换深浅色主题"><svg class="ic tt-moon"><use href="#i-moon"/></svg><svg class="ic tt-sun"><use href="#i-sun"/></svg></button>
       <a class="btn btn-ghost hide-sm" href="https://github.com/xpriju/Opstrata" target="_blank" rel="noopener"><svg class="ic"><use href="#i-github"/></svg> GitHub</a>
-      <a class="btn btn-primary" href="#start">快速开始 <svg class="ic"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn-primary" href="http://124.223.113.162:30593" target="_blank" rel="noopener">在线演示 <svg class="ic"><use href="#i-arrow"/></svg></a>
       <button class="menu-toggle" id="menuToggle" aria-label="菜单"><svg class="ic"><use href="#i-menu"/></svg></button>
     </div>
   </div>
@@ -73,8 +76,10 @@
       <p class="hero-desc">Opstrata 面向运维、SRE 与研发团队，连接基础设施、观测告警、自动化和研发交付。从资源纳管、故障响应到源码构建、制品发布，以统一控制台支撑协作与 AI 辅助运维。</p>
       <div class="hero-actions">
         <a class="btn btn-primary btn-lg" href="deploy.html">开始部署 <svg class="ic"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-ghost btn-lg" href="http://124.223.113.162:30593" target="_blank" rel="noopener"><svg class="ic"><use href="#i-play"/></svg> 体验演示</a>
         <a class="btn btn-ghost btn-lg" href="#capabilities">了解平台能力 <svg class="ic"><use href="#i-play"/></svg></a>
       </div>
+      <div class="demo-tip"><svg class="ic"><use href="#i-bolt"/></svg> 演示环境：账号 <b>demo</b> · 密码 <b>Opstrata</b><button class="dt-copy" id="demoCopy" type="button">复制账号密码</button></div>
       <div class="hero-trust">
         <span><svg class="ic"><use href="#i-check"/></svg> 数据源零迁移</span>
         <span><svg class="ic"><use href="#i-check"/></svg> 10 分钟完成接入</span>
@@ -466,6 +471,7 @@
   <div class="wrap foot-bottom"><span>© 2026 Opstrata. 统一运维与研发交付，让协作贯通全程。</span><span>Built for SRE, Platform & Development Teams</span></div>
 </footer>
 
-<script src="assets/js/main.js?v=20261220b"></script>
+<script>try{var t=localStorage.getItem("ops-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<script src="assets/js/main.js?v=20261220c"></script>
 </body>
 </html>
