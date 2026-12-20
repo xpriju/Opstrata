@@ -44,8 +44,10 @@
     <nav class="nav-links" id="navLinks">
       <a href="index.html">首页</a>
       <a href="index.html#capabilities">功能全景</a>
+      <a href="index.html#scenarios">适用场景</a>
+      <a href="index.html#value">平台价值</a>
+      <a href="deploy.html" class="active">部署</a>
       <a href="index.html#faq">常见问题</a>
-      <a href="deploy.html">部署</a>
     </nav>
     <div class="nav-cta">
       <a class="btn btn-ghost hide-sm" href="https://github.com/xpriju/Opstrata" target="_blank" rel="noopener"><svg class="ic"><use href="#i-github"/></svg> GitHub</a>
@@ -152,8 +154,8 @@ IMAGE_REGISTRY=registry.cn-beijing.aliyuncs.com/deanmr/opstrata
 # MySQL 时区
 TZ=Asia/Shanghai</pre>
             </div>
-            <div class="codeblock">
-              <div class="cb-bar"><span class="cb-dots"><i></i><i></i><i></i></span><span class="cb-title">docker-compose.yaml · 完整清单(161 行) · docs/deploy/compose/</span><button class="cb-copy" data-code="y-compose"><svg class="ic"><use href="#i-layers"/></svg> 复制</button></div>
+            <div class="codeblock collapsed">
+              <div class="cb-bar"><span class="cb-dots"><i></i><i></i><i></i></span><span class="cb-title">docker-compose.yaml · 完整清单(161 行) · docs/deploy/compose/</span><button class="cb-toggle" aria-label="展开或收起代码"></button><button class="cb-copy" data-code="y-compose"><svg class="ic"><use href="#i-layers"/></svg> 复制</button></div>
               <pre id="y-compose"># Opstrata docker-compose 部署(全功能版: 含内置 SkyWalking 自监控栈)
 #
 # 用法:
@@ -362,8 +364,8 @@ kubectl -n opstrata apply -f opstrata-deploy.yaml
 # 3) 观察 Pod 全部 Running, 之后按清单内前端 Service 的入口(NodePort / Ingress)访问
 kubectl -n opstrata get pods -w</pre>
             </div>
-            <div class="codeblock">
-              <div class="cb-bar"><span class="cb-dots"><i></i><i></i><i></i></span><span class="cb-title">opstrata-deploy.yaml · 完整清单(1383 行) · docs/deploy/k8s/</span><button class="cb-copy" data-code="y-k8s"><svg class="ic"><use href="#i-layers"/></svg> 复制</button></div>
+            <div class="codeblock collapsed">
+              <div class="cb-bar"><span class="cb-dots"><i></i><i></i><i></i></span><span class="cb-title">opstrata-deploy.yaml · 完整清单(1383 行) · docs/deploy/k8s/</span><button class="cb-toggle" aria-label="展开或收起代码"></button><button class="cb-copy" data-code="y-k8s"><svg class="ic"><use href="#i-layers"/></svg> 复制</button></div>
               <pre id="y-k8s"># =============================================================================
 # Opstrata 平台 - 单文件原生 YAML 部署清单
 # =============================================================================
@@ -1807,8 +1809,8 @@ helm upgrade --install opstrata ./helmchart \
 # 5) 确认全部 Pod Ready
 kubectl --context &lt;目标context&gt; -n opstrata get pods</pre>
             </div>
-            <div class="codeblock">
-              <div class="cb-bar"><span class="cb-dots"><i></i><i></i><i></i></span><span class="cb-title">values.yaml · 完整配置(665 行, 带注释) · docs/deploy/helmchart/</span><button class="cb-copy" data-code="y-helm"><svg class="ic"><use href="#i-layers"/></svg> 复制</button></div>
+            <div class="codeblock collapsed">
+              <div class="cb-bar"><span class="cb-dots"><i></i><i></i><i></i></span><span class="cb-title">values.yaml · 完整配置(665 行, 带注释) · docs/deploy/helmchart/</span><button class="cb-toggle" aria-label="展开或收起代码"></button><button class="cb-copy" data-code="y-helm"><svg class="ic"><use href="#i-layers"/></svg> 复制</button></div>
               <pre id="y-helm"># Default values for opstrata.
 # This is a YAML-formatted file.
 # Declare variables to be passed into your templates.
@@ -2549,6 +2551,12 @@ nodeShell:
   };
   tabs.forEach(function (tab, index) {
     tab.addEventListener("click", function () { window.deployActivate(index); });
+  });
+  /* 代码块折叠切换 */
+  document.querySelectorAll(".cb-toggle").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      btn.closest(".codeblock").classList.toggle("collapsed");
+    });
   });
   /* 复制按钮 */
   document.querySelectorAll(".cb-copy").forEach(function (btn) {
