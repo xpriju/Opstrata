@@ -447,6 +447,8 @@ html:not([data-theme="dark"]) .demo-tip{display:inline-flex}
 /* ---------- 关于页 ---------- */
 .about-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:38px 40px;box-shadow:var(--shadow);display:grid;grid-template-columns:auto 1fr;gap:32px;align-items:start}
 .about-avatar{width:96px;height:96px;border-radius:26px;background:linear-gradient(135deg,var(--primary),var(--primary2));display:grid;place-items:center;color:#fff;font-size:38px;font-weight:850;box-shadow:0 16px 36px -12px rgba(57,120,232,.55)}
+img.about-avatar{object-fit:cover;border:3px solid rgba(255,255,255,.7);box-shadow:0 16px 40px -12px rgba(15,23,42,.4),0 0 0 6px rgba(57,120,232,.12)}
+[data-theme="dark"] img.about-avatar{border-color:rgba(255,255,255,.18);box-shadow:0 16px 40px -12px rgba(0,0,0,.6),0 0 0 6px rgba(57,120,232,.2)}
 .about-card h3{font-size:24px;font-weight:800;letter-spacing:-.01em;margin-bottom:4px}
 .about-role{font-size:13px;color:var(--primary);font-weight:650;margin-bottom:14px}
 .about-card p{font-size:14.5px;color:var(--ink3);line-height:1.9;margin-bottom:12px}
