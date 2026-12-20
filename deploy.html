@@ -1,0 +1,2577 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>部署 Opstrata · Docker Compose / Kubernetes / Helm</title>
+<meta name="description" content="三种方式部署 Opstrata：Docker Compose 快速体验，Kubernetes 一体化清单单命令落盘，Helm Chart 生产级参数化部署，附完整 YAML 清单。" />
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+<link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+
+<!-- ============ SVG 图标精灵 ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-logo" viewBox="0 0 64 64">
+    <path d="M32 6 55 19v6H42L32 19.35 22 25H9v-6L32 6Z" fill="currentColor"/>
+    <path d="M9 29h10v6H9zM45 29h10v6H45z" fill="currentColor"/>
+    <path d="M9 39h13l10 5.65L42 39h13v6L32 58 9 45v-6Z" fill="currentColor"/>
+  </symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6l6 6-6 6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5zm-9 9l9 5 9-5m-18 4l9 5 9-5" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-cluster" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="5" rx="1.3" stroke="currentColor" stroke-width="1.6" fill="none"/><rect x="2" y="17" width="6" height="5" rx="1.3" stroke="currentColor" stroke-width="1.6" fill="none"/><rect x="16" y="17" width="6" height="5" rx="1.3" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M12 7.5v5M5 17v-4.5h14V17" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8" ry="3" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M4 5.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6M4 11.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6" stroke="currentColor" stroke-width="1.6" fill="none"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.5l8 3v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10v-6l8-3z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4.5h6a3 3 0 013 3V21a3 3 0 00-3-3H4V4.5zm16 0h-6a3 3 0 00-3 3V21a3 3 0 013-3h6V4.5z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 1112 0c0 6 2 7 2 7H4s2-1 2-7zm4 10a2 2 0 004 0" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M12 7v5l3.5 2" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M7 9l3 3-3 3m6 0h4" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path d="M12 2a10 10 0 00-3.2 19.5c.5.1.7-.2.7-.5v-2c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.6 1 1.6 1 1 1.7 2.5 1.2 3.1.9.1-.7.4-1.2.7-1.5-2.3-.3-4.7-1.2-4.7-5.2 0-1.2.4-2.1 1.1-2.9-.1-.3-.5-1.4.1-2.9 0 0 .9-.3 2.9 1.1a9.8 9.8 0 015.2 0c2-1.4 2.9-1.1 2.9-1.1.6 1.5.2 2.6.1 2.9.7.8 1.1 1.7 1.1 2.9 0 4-2.4 4.9-4.7 5.2.4.3.7 1 .7 2v2.6c0 .3.2.6.7.5A10 10 0 0012 2z" fill="currentColor"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5l5 5 5-5M4 19h16" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/></symbol>
+</svg>
+
+<!-- ============ 顶部导航 ============ -->
+<header class="nav" id="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html" aria-label="Opstrata 首页">
+      <span class="logo"><svg><use href="#i-logo"/></svg></span>
+      <span>Opstrata</span>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="index.html">首页</a>
+      <a href="index.html#capabilities">功能全景</a>
+      <a href="index.html#faq">常见问题</a>
+      <a href="deploy.html">部署</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn btn-ghost hide-sm" href="https://github.com/xpriju/Opstrata" target="_blank" rel="noopener"><svg class="ic"><use href="#i-github"/></svg> GitHub</a>
+      <a class="btn btn-primary" href="#ways">开始部署 <svg class="ic"><use href="#i-arrow"/></svg></a>
+      <button class="menu-toggle" id="menuToggle" aria-label="菜单"><svg class="ic"><use href="#i-menu"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<!-- ============ 部署 Hero ============ -->
+<section class="dep-hero" id="ways">
+  <div class="wrap">
+    <span class="dep-badge"><svg class="ic"><use href="#i-check"/></svg> 全部清单随仓库开源 · amd64 / arm64 双架构</span>
+    <h1>三种方式部署 Opstrata<br/><em>总有一种贴合你的环境</em></h1>
+    <p>从笔记本上的 Docker 到生产级 Kubernetes 集群。每个方式都给出前置要求、完整命令与真实部署清单，全部内容可在仓库 <b>docs/deploy</b> 目录查阅。</p>
+    <div class="dep-badges">
+      <span class="dep-badge"><svg class="ic"><use href="#i-bolt"/></svg> Docker Compose · 最快上手</span>
+      <span class="dep-badge"><svg class="ic"><use href="#i-layers"/></svg> K8s 一体化清单 · 单命令全栈</span>
+      <span class="dep-badge"><svg class="ic"><use href="#i-cluster"/></svg> Helm Chart · 生产推荐</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 部署方式 ============ -->
+<section class="section">
+  <div class="wrap">
+    <div class="dep-tabs reveal visible" id="deployTabs">
+      <div class="dep-bar" role="tablist">
+        <button class="dep-tab active" data-tab="0" role="tab" aria-selected="true">Docker Compose<small>最快上手 · 体验与轻量部署</small></button>
+        <button class="dep-tab" data-tab="1" role="tab" aria-selected="false">Kubernetes 清单<small>单清单全栈 · 标准集群落地</small></button>
+        <button class="dep-tab" data-tab="2" role="tab" aria-selected="false">Helm Chart<small>生产推荐 · 参数化可升级</small></button>
+      </div>
+
+      <!-- Tab 1: Docker Compose -->
+      <div class="dep-panel active" data-panel="0">
+        <div class="dep-head"><span class="dep-tag fast">最快上手</span><h3>Docker Compose 部署</h3></div>
+        <p class="dep-desc">后端、前端、MySQL、Redis（含可选 SkyWalking 自监控子栈）一条命令拉起，数据全部落盘本地 volume。适合体验评估、演示环境和单机轻量生产。</p>
+        <div class="dep-grid">
+          <div class="dep-side">
+            <div class="dep-box">
+              <h4><svg class="ic"><use href="#i-check"/></svg> 前置要求</h4>
+              <ul>
+                <li><svg class="ic"><use href="#i-check"/></svg> Docker 20.10+ 与 Compose v2 插件</li>
+                <li><svg class="ic"><use href="#i-check"/></svg> 主机 2C4G 起步，磁盘 20G+</li>
+                <li><svg class="ic"><use href="#i-check"/></svg> 放行 8080 端口（WEB_PORT 可改）</li>
+                <li><svg class="ic"><use href="#i-check"/></svg> 镜像默认走阿里云 ACR 公共仓库</li>
+              </ul>
+            </div>
+            <div class="dep-box">
+              <h4><svg class="ic"><use href="#i-shield"/></svg> 密钥生成</h4>
+              <ul>
+                <li><svg class="ic"><use href="#i-check"/></svg> 数据库口令：<b>openssl rand -hex 16</b></li>
+                <li><svg class="ic"><use href="#i-check"/></svg> JWT 签名密钥：<b>openssl rand -hex 32</b></li>
+                <li><svg class="ic"><use href="#i-check"/></svg> 数据源加密密钥：<b>openssl rand -hex 32</b></li>
+                <li><svg class="ic"><use href="#i-check"/></svg> .env 含敏感信息，不要提交到仓库</li>
+              </ul>
+            </div>
+          </div>
+          <div class="dep-main">
+            <div class="codeblock">
+              <div class="cb-bar"><span class="cb-dots"><i></i><i></i><i></i></span><span class="cb-title">bash · 四步启动</span><button class="cb-copy" data-code="s-compose"><svg class="ic"><use href="#i-layers"/></svg> 复制</button></div>
+              <pre id="s-compose"># 0) 准备目录: 复制下方两个代码块内容, 分别保存为 docker-compose.yaml 与 .env
+#    (也可以从项目代码仓库的 docs/deploy/compose 目录直接获取)
+mkdir -p opstrata-compose &amp;&amp; cd opstrata-compose
+
+# 1) 生成环境配置: 编辑 .env 填入三个必填密钥(MYSQL_ROOT_PASSWORD / OPSTRATA_JWT_SIGNKEY / OPSTRATA_DATASOURCE_ENCRYPTION_KEY)
+#    密钥生成: openssl rand -hex 16 (数据库) / openssl rand -hex 32 (JWT 与数据源加密)
+
+# 2) 拉起全部服务(含可选 SkyWalking 自监控子栈)
+docker compose up -d
+
+# 3) 查看就绪状态, 全部 Up 后浏览器访问 http://&lt;主机IP&gt;:8080
+docker compose ps
+
+# 升级: 拉取新镜像后重建(数据在 volume 中保留)
+docker compose pull &amp;&amp; docker compose up -d</pre>
+            </div>
+            <div class="codeblock">
+              <div class="cb-bar"><span class="cb-dots"><i></i><i></i><i></i></span><span class="cb-title">.env.example · 环境变量模板(26 行)</span><button class="cb-copy" data-code="y-env"><svg class="ic"><use href="#i-layers"/></svg> 复制</button></div>
+              <pre id="y-env"># Opstrata docker-compose 部署环境变量模板
+# 复制为 .env 后修改, .env 含敏感信息, 已被 .gitignore 排除, 不要提交!
+
+# ---- 必填 ----
+# MySQL root 口令(同时也是后端连库口令), 用 openssl rand -hex 16 生成
+MYSQL_ROOT_PASSWORD=ChangeMe_Mysql_RandomHex16
+# JWT 签名密钥(随机长字符串, 泄露可伪造登录态; 用 openssl rand -hex 32 生成)
+OPSTRATA_JWT_SIGNKEY=ChangeMe_RandomHex32
+# 数据源凭证加密密钥(32 字节 hex 或足够长的随机串, 用于加密存库的监控凭证)
+OPSTRATA_DATASOURCE_ENCRYPTION_KEY=ChangeMe_RandomHex32
+
+# ---- 按需 ----
+# admin 初始密码【可选】: 留空时首次打开页面会引导设置登录密码;
+# 仅自动化部署等需要预置口令的场景再取消注释 (仅首次建号生效, 之后改密走平台 UI)
+#OPSTRATA_ADMIN_PASSWORD=ChangeMe_Admin_RandomHex16
+# 对外访问地址(告警通知里的跳转链接), 同时改 conf/config.yaml 的 externalUrl
+EXTERNAL_URL=http://localhost:8080
+# web 对外端口
+WEB_PORT=8080
+# 镜像仓库(默认使用阿里云 ACR 公共镜像; 私有仓库时需先 docker login)
+# 注意: service/web/terminal/mysql/redis 五个主服务镜像已固定为
+#   registry.cn-beijing.aliyuncs.com/opstrata/&lt;name&gt;:latest
+# 本变量仅用于 SkyWalking 自监控子栈(banyandb/skywalking-oap)
+IMAGE_REGISTRY=registry.cn-beijing.aliyuncs.com/deanmr/opstrata
+# MySQL 时区
+TZ=Asia/Shanghai</pre>
+            </div>
+            <div class="codeblock">
+              <div class="cb-bar"><span class="cb-dots"><i></i><i></i><i></i></span><span class="cb-title">docker-compose.yaml · 完整清单(161 行) · docs/deploy/compose/</span><button class="cb-copy" data-code="y-compose"><svg class="ic"><use href="#i-layers"/></svg> 复制</button></div>
+              <pre id="y-compose"># Opstrata docker-compose 部署(全功能版: 含内置 SkyWalking 自监控栈)
+#
+# 用法:
+#   cp .env.example .env &amp;&amp; vi .env     # 必填 3 个口令/密钥; admin 密码可不填
+#   docker compose up -d
+#   docker compose logs -f opstrata-service
+#   访问 http://localhost:8080 (账号 admin, 首次打开页面会引导设置登录密码;
+#   如需预置初始口令, 在 .env 里取消 OPSTRATA_ADMIN_PASSWORD 的注释)
+#
+# 服务清单:
+#   opstrata-web          前端 nginx(:8080 入口)
+#   opstrata-service      后端 Go 主服务
+#   opstrata-mysql        MySQL 8.0(业务库, volume 持久化)
+#   opstrata-redis        Redis 7(事件缓存/限流, volume 持久化)
+#   opstrata-banyandb     SkyWalking 存储(volume 持久化)
+#   opstrata-oap          SkyWalking OAP 分析引擎
+#   opstrata-terminal     Opstrata终端 agent(可选, --profile terminal)
+#
+# 不需要自监控栈时: docker compose up -d --scale opstrata-oap=0 --scale opstrata-banyandb=0
+# (后端对 SELF_SKYWALKING_OAP 为空会自动跳过 seed, 不影响其它功能)
+
+name: opstrata
+
+services:
+  opstrata-mysql:
+    image: registry.cn-beijing.aliyuncs.com/opstrata/mysql:latest
+    container_name: opstrata-mysql
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?请在 .env 里设置 MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: opstrata
+      TZ: ${TZ:-Asia/Shanghai}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: [&quot;CMD&quot;, &quot;mysqladmin&quot;, &quot;ping&quot;, &quot;-h&quot;, &quot;127.0.0.1&quot;, &quot;-p${MYSQL_ROOT_PASSWORD}&quot;]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  opstrata-redis:
+    image: registry.cn-beijing.aliyuncs.com/opstrata/redis:latest
+    container_name: opstrata-redis
+    restart: unless-stopped
+    # appendonly yes 等持久化参数收敛到同目录 redis.conf, 便于按需扩展其它配置
+    command: [&quot;redis-server&quot;, &quot;/usr/local/etc/redis/redis.conf&quot;]
+    volumes:
+      - ./redis.conf:/usr/local/etc/redis/redis.conf:ro
+      - redis-data:/data
+    healthcheck:
+      test: [&quot;CMD&quot;, &quot;redis-cli&quot;, &quot;ping&quot;]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  opstrata-banyandb:
+    image: ${IMAGE_REGISTRY:-registry.cn-beijing.aliyuncs.com/deanmr/opstrata}:banyandb
+    container_name: opstrata-banyandb
+    restart: unless-stopped
+    # 0.8.x 镜像默认入口是打印 help, 必须显式 standalone 并把数据根路径指到挂载点
+    # (默认 /tmp, 不改会随容器销毁丢数据)
+    command:
+      - /banyand
+      - standalone
+      - --measure-root-path
+      - /var/lib/banyandb
+      - --metadata-root-path
+      - /var/lib/banyandb
+      - --property-root-path
+      - /var/lib/banyandb
+      - --stream-root-path
+      - /var/lib/banyandb
+      - --access-log-root-path
+      - /var/lib/banyandb/logs
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+    volumes:
+      - banyandb-data:/var/lib/banyandb
+    healthcheck:
+      test: [&quot;CMD-SHELL&quot;, &quot;bash -c &#x27;echo &gt; /dev/tcp/127.0.0.1/17912&#x27; 2&gt;/dev/null || exit 1&quot;]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+
+  opstrata-oap:
+    image: ${IMAGE_REGISTRY:-registry.cn-beijing.aliyuncs.com/deanmr/opstrata}:skywalking-oap
+    container_name: opstrata-oap
+    restart: unless-stopped
+    environment:
+      SW_STORAGE: banyandb
+      SW_STORAGE_BANYANDB_TARGETS: opstrata-banyandb:17912
+      SW_JAVA_OPTS: -Xms512m -Xmx1g
+      TZ: ${TZ:-Asia/Shanghai}
+    depends_on:
+      opstrata-banyandb:
+        condition: service_healthy
+
+  opstrata-service:
+    image: registry.cn-beijing.aliyuncs.com/opstrata/service:latest
+    container_name: opstrata-service
+    restart: unless-stopped
+    depends_on:
+      opstrata-mysql:
+        condition: service_healthy
+      opstrata-redis:
+        condition: service_healthy
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      # 口令类配置(环境变量优先级高于挂载的 config.yaml)
+      OPSTRATA_DB_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      # admin 初始口令【可选】: 留空时后端跳过建号, 首次打开页面会引导设置登录密码
+      OPSTRATA_ADMIN_PASSWORD: ${OPSTRATA_ADMIN_PASSWORD:-}
+      OPSTRATA_JWT_SIGNKEY: ${OPSTRATA_JWT_SIGNKEY:?请在 .env 里设置 OPSTRATA_JWT_SIGNKEY}
+      OPSTRATA_DATASOURCE_ENCRYPTION_KEY: ${OPSTRATA_DATASOURCE_ENCRYPTION_KEY:?请在 .env 里设置 OPSTRATA_DATASOURCE_ENCRYPTION_KEY}
+      # ---- 平台自监控(内置 SkyWalking 栈)----
+      # 为每个租户 seed skywalking-self 数据源与两条预置规则; 置空则跳过
+      SELF_SKYWALKING_OAP: http://opstrata-oap:12800
+      # skywalking-go agent 上报配置(运行时 env 有效)
+      SW_AGENT_NAME: opstrata-service
+      SW_AGENT_REPORTER_GRPC_BACKEND_SERVICE: opstrata-oap:11800
+    volumes:
+      - ./conf/config.yaml:/app/config/config.yaml:ro
+    ports:
+      - &quot;9001:9001&quot;
+
+  opstrata-web:
+    image: registry.cn-beijing.aliyuncs.com/opstrata/web:latest
+    container_name: opstrata-web
+    restart: unless-stopped
+    depends_on:
+      - opstrata-service
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+    volumes:
+      - ./conf/opstrata.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - &quot;${WEB_PORT:-8080}:80&quot;
+
+  # Opstrata终端 agent(可选): 提供平台内 SSH / 指定 kubeconfig 的 kubectl 终端。
+  # 启用: docker compose --profile terminal up -d
+  # 启用后需在 .env 增加共享 Token 并在后端 env 配 OPSTRATA_TERMINAL_AGENT_* 三件套,
+  # 详见 deploy/DEPLOYMENT.md 的「Opstrata终端」一节。K8s 部署下由 helm 自动编排。
+  opstrata-terminal:
+    image: registry.cn-beijing.aliyuncs.com/opstrata/terminal:latest
+    container_name: opstrata-terminal
+    restart: unless-stopped
+    profiles: [&quot;terminal&quot;]
+    command: [&quot;/app/opstrata&quot;, &quot;--mode=terminal-agent&quot;]
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+    volumes:
+      - terminal-home:/tmp
+
+volumes:
+  mysql-data:
+  redis-data:
+  banyandb-data:
+  terminal-home:</pre>
+            </div>
+            <div class="dep-note"><svg class="ic"><use href="#i-bell"/></svg> <span>首次访问平台会引导设置 admin 登录密码；如需预置口令供自动化使用，取消 .env 中 <b>OPSTRATA_ADMIN_PASSWORD</b> 的注释（仅首次建号生效）。</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Kubernetes 一体化清单 -->
+      <div class="dep-panel" data-panel="1">
+        <div class="dep-head"><span class="dep-tag std">单清单全栈</span><h3>Kubernetes 一体化清单部署</h3></div>
+        <p class="dep-desc">一份 YAML 包含全部资源：Namespace、密钥、MySQL / Redis 数据层、后端、前端与节点 Shell 组件，<b>kubectl apply</b> 一条命令完成部署。适合已有标准集群、想要可重复落盘的场景。</p>
+        <div class="dep-grid">
+          <div class="dep-side">
+            <div class="dep-box">
+              <h4><svg class="ic"><use href="#i-check"/></svg> 前置要求</h4>
+              <ul>
+                <li><svg class="ic"><use href="#i-check"/></svg> Kubernetes 1.22+，kubectl 可连目标集群</li>
+                <li><svg class="ic"><use href="#i-check"/></svg> 集群已有可用 StorageClass（持久化）</li>
+                <li><svg class="ic"><use href="#i-check"/></svg> 节点 amd64 或 arm64，可拉取镜像仓库</li>
+                <li><svg class="ic"><use href="#i-check"/></svg> Ingress / NodePort 访问前端入口</li>
+              </ul>
+            </div>
+            <div class="dep-box">
+              <h4><svg class="ic"><use href="#i-shield"/></svg> 清单内容</h4>
+              <ul>
+                <li><svg class="ic"><use href="#i-check"/></svg> Secret：数据库口令 / JWT / 数据源加密密钥</li>
+                <li><svg class="ic"><use href="#i-check"/></svg> ConfigMap：服务配置(可按需精简)</li>
+                <li><svg class="ic"><use href="#i-check"/></svg> MySQL / Redis StatefulSet + Service</li>
+                <li><svg class="ic"><use href="#i-check"/></svg> 后端 Deployment + 前端 Deployment / Service</li>
+                <li><svg class="ic"><use href="#i-check"/></svg> 节点 Shell DaemonSet(主机终端)</li>
+              </ul>
+            </div>
+          </div>
+          <div class="dep-main">
+            <div class="codeblock">
+              <div class="cb-bar"><span class="cb-dots"><i></i><i></i><i></i></span><span class="cb-title">bash · 三步上线</span><button class="cb-copy" data-code="s-k8s"><svg class="ic"><use href="#i-layers"/></svg> 复制</button></div>
+              <pre id="s-k8s"># 0) 保存清单: 复制下方 opstrata-deploy.yaml 全文, 保存为 opstrata-deploy.yaml
+#    (也可以从项目代码仓库的 docs/deploy/k8s 目录直接获取)
+
+# 1) 创建独立命名空间
+kubectl create namespace opstrata
+
+# 2) 一条命令部署全部资源(清单内置默认密钥, 生产部署请先修改 Secret 段落)
+kubectl -n opstrata apply -f opstrata-deploy.yaml
+
+# 3) 观察 Pod 全部 Running, 之后按清单内前端 Service 的入口(NodePort / Ingress)访问
+kubectl -n opstrata get pods -w</pre>
+            </div>
+            <div class="codeblock">
+              <div class="cb-bar"><span class="cb-dots"><i></i><i></i><i></i></span><span class="cb-title">opstrata-deploy.yaml · 完整清单(1383 行) · docs/deploy/k8s/</span><button class="cb-copy" data-code="y-k8s"><svg class="ic"><use href="#i-layers"/></svg> 复制</button></div>
+              <pre id="y-k8s"># =============================================================================
+# Opstrata 平台 - 单文件原生 YAML 部署清单
+# =============================================================================
+#
+# 适用版本：Kubernetes 1.25+  /  Helm chart 等价镜像标签
+# 文件作用：把 Helm chart (backend/deploy/helmchart) 转写为可独立
+#          `kubectl apply -f` 的纯 YAML，去掉 Go template，保留所有
+#          与 chart 等价的运行时语义（端口、probe、initContainer、环境
+#          变量注入、JWT 凭据策略、Nginx 反代规则）。
+#
+# 一键部署：
+#   kubectl apply -f opstrata-deploy.yaml
+#
+# 一键删除：
+#   kubectl delete -f opstrata-deploy.yaml
+#
+# -----------------------------------------------------------------------------
+# 文件结构（按 `---` 分段，便于裁剪）
+# -----------------------------------------------------------------------------
+#   §1  Namespace
+#   §2  Secret（JWT / 数据源加密 / mysql / agent token 凭据; admin 口令默认不预置, 走首次引导）
+#   §3  ConfigMap (service 配置)
+#   §4  ConfigMap (frontend nginx 配置)
+#   §5  ServiceAccount
+#   §6  Deployment - opstrata-service（后端 Go 服务，9001）
+#   §7  Service    - opstrata-service（ClusterIP, 9001）
+#   §8  PDB        - opstrata-service（主动驱逐保护）
+#   §8b Opstrata 终端   - opstrata-terminal（SA + ClusterRoleBinding + Agent Deployment/Service）
+#   §8c 节点 Shell    - opstrata-nodeshell（特权 DaemonSet，宿主机 shell 常驻）
+#   §9  Deployment - opstrata-web（前端 Nginx，80）
+#   §10 Service    - opstrata-web（NodePort 30593 / ClusterIP）
+#   §11 Ingress    - opstrata-web（生产七层路由，可选，注释示例）
+#   §13 NetworkPolicy - 可选，默认注释（会阻断平台出站功能，见块内说明）
+#
+#   §A  内置 MySQL（可选，不依赖外部库）
+#   §B  内置 Redis（可选，不依赖外部库）
+#
+#   若 §A / §B 用你集群已存在的外部 MySQL / Redis，请注释或删除整段，
+#   并修改 §6 的 OPSTRATA_DB_HOST / OPSTRATA_REDIS_HOST。
+#
+# -----------------------------------------------------------------------------
+# 命名约定（与 helm chart 一致，便于平滑切换 chart/裸 yaml 两套方案）
+# -----------------------------------------------------------------------------
+#   - Namespace        : opstrata
+#   - Service 后端名    : opstrata-service （监听 9001）
+#   - Web 前端名       : opstrata-web      （监听 80）
+#   - ConfigMap service: opstrata-service-config（key: config.yaml）
+#   - ConfigMap web    : opstrata-web-config   （key: nginx.conf）
+#   - Secret           : opstrata-secrets
+#
+# -----------------------------------------------------------------------------
+# 镜像版本（升级方法）
+# -----------------------------------------------------------------------------
+#   镜像统一来自阿里云 ACR: registry.cn-beijing.aliyuncs.com/opstrata/{service,web,terminal,mysql,redis}:latest
+#   语义 tag: service(后端) / web(前端) / terminal(Opstrata 终端)
+#   替换 §6 / §8b / §9 容器 image 的 tag 后执行:
+#     kubectl -n opstrata rollout restart deploy/opstrata-service deploy/opstrata-terminal deploy/opstrata-web
+#   (tag 名未变时 rollout restart 即可拉到新镜像; 若改成新 tag 则直接 apply)
+#
+# =============================================================================
+#                          §1  Namespace
+# =============================================================================
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: opstrata
+  labels:
+    name: opstrata
+    purpose: observability            # 业务语义标签（监控告警平台）
+    tier: platform                    # 平台层
+    # pod-security 选 baseline：如需 restricted 级别，需要业务容器内置 USER 非 root
+    # 此处与 helm chart 一致不强行限制，避免 opstrata 默认以 root 启动时被拒。
+    # 上调到 restricted 的方法：
+    #   1. 业务镜像内 USER 1000 + runAsNonRoot:true
+    #   2. PSA 级别改成 restricted
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
+
+---
+# =============================================================================
+#                          §2  Secret
+# =============================================================================
+# 注意：Secret 默认 base64 编码，仓库里看到的是编码后的值，不是明文。
+#       下面的 stringData 是明文写入，apply 后 API 会自动转 base64。
+#
+# 必填键 4 个：jwtSignKey / datasourceEncryptionKey / dbPassword / agentToken；
+# 本清单已内置一套可用的默认密钥（openssl rand -hex 生成），开箱直接 apply 即可部署。
+# ★ 内置默认密钥仅适合私有环境快速拉起；如果本文件要公开（如上传 GitHub），
+#   必须先把 4 个值换成自己重新生成的（openssl rand -hex 32），再发布。
+# ★ datasourceEncryptionKey 首次部署后不可更换：它加密落库的数据源凭据，换 key 等于旧密文全部作废。
+# ★ MySQL 口令（§A StatefulSet 的 MYSQL_ROOT_PASSWORD）与本键同源，改 dbPassword 时首启前一并改。
+apiVersion: v1
+kind: Secret
+metadata:
+  name: opstrata-secrets
+  namespace: opstrata
+  annotations:
+    kubernetes.io/encryption: &quot;true&quot;  # 标记需要静态加密
+type: Opaque
+stringData:
+  # 【必填】JWT 签名密钥（64 位 hex，满足 ≥32 位要求）
+  jwtSignKey: &quot;e7527775f09ab833355786897ca59db54ddd561e389a6feb5b44c19a35e118f2&quot;
+
+  # 【必填】数据源凭据加密密钥（64 位 hex = 恰好 32 字节 AES-256，首次部署后不可更换）
+  datasourceEncryptionKey: &quot;82e8d3705a53a38da8ae71dc680fd3e28f25af47ea977be611f9a6f11c7a3cfc&quot;
+  # 【可选】历史 keyring 格式：old-id=&lt;key&gt;,older-id=&lt;key&gt;。轮换时先保留旧 key，再切换 active key/ID。
+  datasourceEncryptionKeys: &quot;&quot;
+
+  # 【可选】内置超管 admin 的初始口令：默认不预置，留空走首次打开页面的引导设置。
+  # 仅自动化部署等需要预置口令的场景再启用下面一行（首次建号生效，之后在「人员管理」修改）：
+  # adminPassword: &quot;&lt;&gt;&quot;
+
+  # 【必填】数据库口令（仅字母/数字，§A 内置 MySQL 的 root 密码与其同源）
+  dbPassword: &quot;79d5993073c5a7a6c6f240bc&quot;
+
+  # 【必填】Opstrata 终端 Agent 共享鉴权 Token：后端 &lt;-&gt; 终端 Pod 之间的 WebSocket 握手凭据。
+  # 后端与终端 Pod 必须一致；轮换时同步改这里并重启两端。
+  agentToken: &quot;6a53b39436eb1c5158e45892ee4a4ab14fb32abe8b8e22b1a4b85562698d606f&quot;
+
+---
+# =============================================================================
+#                          §3  ConfigMap (service)
+# =============================================================================
+# 由 §6 Deployment 挂载到 /app/config/config.yaml。只保留两类键:
+#   1. 启动引导必需项(连接串/端口/挂载路径, 平台 UI 改不了);
+#   2. 与代码兜底值不同的显式默认值(删掉行为会变)。
+# 其余运行参数(站点地址、metrics、登录限流、SSRF 白名单、飞书回调、归档策略等)
+# 部署后在 平台「系统管理/基础设置」页面修改, 持久化到数据库, 重启不丢。
+# 已省略的零值/空值键(externalUrl/metricsToken/allowedOrigins/pprof/trustedProxies/
+# 各 HTTP 超时/Jwt.expire/Login 限流/Alertmanager 策略)代码兜底值与本文件原值一致, 需要时再加回。
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: opstrata-service-config
+  namespace: opstrata
+  labels:
+    app.kubernetes.io/name: opstrata-service
+    app.kubernetes.io/component: config
+data:
+  config.yaml: |-
+    Server:
+      port: &quot;9001&quot;
+      # 留空会回落 gin.DebugMode(调试日志刷屏、panic 栈全打), 不要删
+      mode: &quot;release&quot;
+      # /metrics 端点开关, 代码零值为 false, 这里显式打开; 站点地址(externalUrl)、
+      # metrics 抓取 Token 在平台「系统设置」页配置
+      enableMetrics: true
+      # ★ 安全相关：开放 /api/system/register 无鉴权自助注册端点（默认关闭）。
+      # 一旦开启任何人可为自己签出 super_admin 角色并加入任意租户，等同把平台拱手送人。
+      enableOpenRegister: false
+      # 写超时需覆盖 AI 同步接口最长推理耗时(日报/周报生成等可达分钟级),
+      # 30s 会导致 AI 报告类接口 502, 不要调回 30s
+      writeTimeout: 300s
+
+    Delivery:
+      # 必须与 §6 的 PVC 挂载路径一致
+      artifactDir: /data/delivery-artifacts
+
+    Database:
+      type: mysql
+      # 内置 MySQL 在 §A；接外部库请改成对应 Host（如 mysql.default.svc.cluster.local）
+      host: opstrata-mysql
+      port: 3306
+      user: root
+      # 明文口令不应写入 ConfigMap，留空 → 环境变量 OPSTRATA_DB_PASSWORD 注入
+      pass: &quot;&quot;
+      dbName: opstrata
+      timeout: 10s
+
+    Redis:
+      # 内置 Redis 在 §B；接外部 Redis 请改成对应 Host
+      host: opstrata-redis
+      port: 6379
+      # 留空 → 环境变量 OPSTRATA_REDIS_PASSWORD 注入(外接带口令 Redis 时)
+      pass: &quot;&quot;
+
+    Jwt:
+      # 明文密钥不应写入 ConfigMap，留空 → 环境变量 OPSTRATA_JWT_SIGNKEY 注入。
+      # expire(令牌有效期)代码兜底 18000s, 平台「系统设置」页可改
+      signKey: &quot;&quot;
+
+    Outbound:
+      # 通用 SSRF 白名单：拨测 / Webhook / 自愈 / 数据源都受此项约束。
+      # 裸 &quot;*&quot; 或精确条目表示管理员显式放行: IP 层额外放行 loopback, 但 link-local
+      # (含云元数据 169.254.169.254)/multicast/unspecified 始终硬拦; 私网由 allowPrivateNetworks 裁决。
+      # 默认开启私网放行(开箱即用, 便于对接集群内服务如 .svc.cluster.local); 生产环境
+      # 如需收敛 SSRF 面, 可关闭本项并把目标域名逐条加入 allowedHosts。
+      # (代码零值是全禁, 与这里的开箱默认不同, 因此必须显式声明)
+      allowedHosts: [&quot;*&quot;]
+      allowPrivateNetworks: true
+
+    HistoryEventArchive:
+      # 归档参数是「配置文件 → 库设置」的初始种子, 代码无兜底值; 删掉后开启归档会拿到
+      # 零值(保留 0 天 = 启动即删全部历史事件), 因此保留显式默认值
+      enabled: false
+      retentionDays: 90
+      cron: &quot;0 4 * * *&quot;
+      batchDays: 1
+
+---
+# =============================================================================
+#                          §4  ConfigMap (web / nginx)
+# =============================================================================
+# 由 §9 Deployment 挂载到 /etc/nginx/conf.d/opstrata.conf（nginx 启动时自动加载 conf.d/）。
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: opstrata-web-config
+  namespace: opstrata
+  labels:
+    app.kubernetes.io/name: opstrata-web
+    app.kubernetes.io/component: config
+data:
+  nginx.conf: |-
+    server {
+      # 监听 8080(非特权端口): 节点强制 runAsNonRoot/用户命名空间映射时,
+      # 非 root 无法绑定 80, 且镜像内 setcap 文件能力位会在 exec 时被 EPERM 拒绝。
+      # Service 端口仍为 80/NodePort 30593, 外部访问不受影响。
+      listen 8080;
+
+      root /app;
+      index index.html index.htm;
+
+      # 安全响应头: 防 MIME 嗅探(XSS 补充防线)、防被第三方页面 iframe 嵌套(点击劫持)、
+      # 限制 Referrer 只带 origin 不带路径参数。
+      # 注意 nginx 规则: 子 location 只要声明了任何 add_header 就不再继承 server 级的头,
+      # 因此下方已有 add_header 的 location 块内均重复声明了这三行。
+      add_header X-Content-Type-Options &quot;nosniff&quot; always;
+      add_header X-Frame-Options &quot;SAMEORIGIN&quot; always;
+      add_header Referrer-Policy &quot;strict-origin-when-cross-origin&quot; always;
+
+      # 静态产物带内容 hash，长期缓存；缺失时必须 404，
+      # 否则会被 try_files 回退成 index.html，浏览器按 JS 解析会白屏。
+      location /static/ {
+        add_header Cache-Control &quot;public, max-age=31536000, immutable&quot;;
+        # 本块已有 add_header, 不再继承 server 级安全头, 在此重复声明
+        add_header X-Content-Type-Options &quot;nosniff&quot; always;
+        add_header X-Frame-Options &quot;SAMEORIGIN&quot; always;
+        add_header Referrer-Policy &quot;strict-origin-when-cross-origin&quot; always;
+        try_files $uri =404;
+      }
+
+      # index.html 必须禁用缓存，否则旧页面持续请求发布后已删除的旧 chunk
+      location = /index.html {
+        add_header Cache-Control &quot;no-cache, no-store, must-revalidate&quot;;
+        expires -1;
+
+        # CSP 必须挂在真正返回 HTML 文档的响应上: SPA 路由经 try_files 回退会
+        # internal redirect 到本块, nginx 规则下子块一旦有 add_header 就不再继承
+        # location / 的头, 故 CSP 需在此直接声明
+        add_header Content-Security-Policy &quot;default-src &#x27;self&#x27;; script-src &#x27;self&#x27; &#x27;unsafe-inline&#x27; &#x27;unsafe-eval&#x27;; style-src &#x27;self&#x27; &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data: blob: https:; font-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27; ws: wss:; frame-src &#x27;self&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;self&#x27;; form-action &#x27;self&#x27;&quot; always;
+        # 本块已有 add_header, 不再继承 server 级安全头, 在此重复声明
+        add_header X-Content-Type-Options &quot;nosniff&quot; always;
+        add_header X-Frame-Options &quot;SAMEORIGIN&quot; always;
+        add_header Referrer-Policy &quot;strict-origin-when-cross-origin&quot; always;
+      }
+
+      # /metrics 由后端暴露，经前端 nginx 反代即可由 Prometheus 直接抓
+      location = /metrics {
+        proxy_pass http://opstrata-service:9001/metrics;
+        # $http_host 保留端口: 与 /api/ 同口径($host 会丢端口, 见下方 /api/ 注释)
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_pass_request_headers on;
+      }
+
+      # 通用 SPA 前端路由（history 模式 URL 都交给 index.html）
+      location / {
+        add_header Access-Control-Allow-Origin *;
+        add_header Access-Control-Allow-Methods &#x27;GET, POST, OPTIONS&#x27;;
+        add_header Access-Control-Allow-Headers &#x27;DNT,X-Mx-ReqToken,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Authorization&#x27;;
+        # 本块已有 add_header, 不再继承 server 级安全头, 在此重复声明
+        add_header X-Content-Type-Options &quot;nosniff&quot; always;
+        add_header X-Frame-Options &quot;SAMEORIGIN&quot; always;
+        add_header Referrer-Policy &quot;strict-origin-when-cross-origin&quot; always;
+        try_files $uri $uri/ /index.html;
+      }
+
+      # /api/ 必须带尾斜杠: 纯前缀 &quot;location /api&quot; 会把任何 /api 开头的
+      # SPA 页面路由也劫持进后端(404); 带 / 只代理真正的 API 路径
+      location = /api/opstrata/delivery/agent/artifact {
+        client_max_body_size 512m;
+        client_body_timeout 600s;
+        proxy_connect_timeout 10s;
+        proxy_send_timeout 600s;
+        proxy_read_timeout 600s;
+        proxy_request_buffering off;
+        proxy_buffering off;
+        proxy_http_version 1.1;
+        proxy_set_header Connection &quot;&quot;;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_pass http://opstrata-service:9001;
+      }
+
+      location /api/ {
+        add_header Access-Control-Allow-Origin *;
+        add_header Access-Control-Allow-Methods &#x27;GET, POST, OPTIONS&#x27;;
+        add_header Access-Control-Allow-Headers &#x27;DNT,X-Mx-ReqToken,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Authorization&#x27;;
+        # 本块已有 add_header, 不再继承 server 级安全头, 在此重复声明(代理响应同样生效)
+        add_header X-Content-Type-Options &quot;nosniff&quot; always;
+        add_header X-Frame-Options &quot;SAMEORIGIN&quot; always;
+        add_header Referrer-Policy &quot;strict-origin-when-cross-origin&quot; always;
+        proxy_connect_timeout 300;
+        proxy_read_timeout 300;
+        proxy_send_timeout 300;
+        proxy_buffer_size 128k;
+        proxy_buffers 4 256k;
+        proxy_busy_buffers_size 256k;
+        proxy_request_buffering off;
+        proxy_ssl_server_name on;
+        proxy_ssl_protocols TLSv1.2;
+        proxy_pass http://opstrata-service:9001;
+        # 必须用 $http_host(保留客户端 Host 的完整 host:port)而非 $host(丢端口)。
+        # 与前端 nginx(frontend/opstrata.conf)保持一致: 经 NodePort 带端口访问时,
+        # 后端 CSRF 同源校验(比对 Origin host:port 与 Host 头)才能通过, 否则写请求会被误判跨站。
+        proxy_set_header Host $http_host;
+        # Host 被上层代理改写的场景(Ingress/多层反代)下, 终端 WS 同源兜底依赖该头
+        proxy_set_header X-Forwarded-Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_pass_request_headers on;
+        # Opstrata 终端(kubectl/SSH)通过 /api/opstrata/terminal/ws 建立 WebSocket 长连接,
+        # 必须转发协议升级头, 否则握手以 400 not websocket protocol 失败
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection &quot;upgrade&quot;;
+      }
+
+      error_page 500 502 503 504 /500.html;
+
+      client_max_body_size 2050m;
+      client_body_buffer_size 1024k;
+
+      keepalive_timeout 10;
+    }
+
+---
+# =============================================================================
+#                          §5  ServiceAccount
+# =============================================================================
+# opstrata-service / opstrata-web 当前不需要调 K8s API，因此显式关掉 token 自动挂载
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: opstrata
+  namespace: opstrata
+automountServiceAccountToken: false
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: opstrata-delivery-artifacts
+  namespace: opstrata
+spec:
+  accessModes: [ReadWriteMany]
+  resources:
+    requests:
+      storage: 20Gi
+
+---
+# 删除制品 PVC 可能触发底层卷回收；此双副本清单需要支持 ReadWriteMany 的存储类。
+# =============================================================================
+#                          §6  Deployment - opstrata-service
+# =============================================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: opstrata-service
+  namespace: opstrata
+  labels:
+    app.kubernetes.io/name: opstrata-service
+    app.kubernetes.io/component: backend
+    app.kubernetes.io/version: &quot;1.0.0&quot;
+    app.kubernetes.io/managed-by: kubectl
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: opstrata-service
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: opstrata-service
+        app.kubernetes.io/component: backend
+    spec:
+      serviceAccountName: opstrata
+      automountServiceAccountToken: false
+      priorityClassName: system-cluster-critical
+      # 同类 Pod 尽量分散到不同节点
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: opstrata-service
+
+      # ---------------- 初始化容器 ----------------
+      # 等待 MySQL + Redis 就绪，否则主容器起来就连不上数据库
+      # busybox 镜像默认 root 启动；为符合 best practice 显式设置 UID / cap drop
+      initContainers:
+        # 等待逻辑带诊断输出与重试上限(~13 分钟):
+        # - 每次失败打印解析到的 Service IP(区分 DNS 失败 vs 连接失败)
+        # - 连接超时 5s, 日志节奏 3s=拒绝(无 endpoints)/8s=丢包(网络不通)一眼可辨
+        # - 超过 100 次退出非零, Pod 显式 Init:Error 而不是无限静默等待
+        - name: wait-for-mysql
+          image: docker.m.daocloud.io/busybox:1.36
+          command: [&#x27;sh&#x27;, &#x27;-c&#x27;]
+          args:
+            - |
+              i=0
+              until nc -z -v -w 5 opstrata-mysql 3306; do
+                i=$((i+1))
+                IP=$(nslookup opstrata-mysql 2&gt;/dev/null | awk &#x27;/^Address/{print $NF}&#x27; | grep -v &#x27;:&#x27; | tail -1)
+                echo &quot;[try $i] DNS=${IP:-&lt;resolve-failed&gt;} Waiting for MySQL...&quot;
+                if [ &quot;$i&quot; -ge 100 ]; then
+                  echo &quot;FATAL: opstrata-mysql:3306 unreachable after 100 attempts, giving up.&quot;
+                  exit 1
+                fi
+                sleep 3
+              done
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits:   { cpu: 50m, memory: 32Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            runAsUser: 65534
+            capabilities: { drop: [&quot;ALL&quot;] }
+            seccompProfile: { type: RuntimeDefault }
+        - name: wait-for-redis
+          image: docker.m.daocloud.io/busybox:1.36
+          command: [&#x27;sh&#x27;, &#x27;-c&#x27;]
+          args:
+            - |
+              i=0
+              until nc -z -v -w 5 opstrata-redis 6379; do
+                i=$((i+1))
+                IP=$(nslookup opstrata-redis 2&gt;/dev/null | awk &#x27;/^Address/{print $NF}&#x27; | grep -v &#x27;:&#x27; | tail -1)
+                echo &quot;[try $i] DNS=${IP:-&lt;resolve-failed&gt;} Waiting for Redis...&quot;
+                if [ &quot;$i&quot; -ge 100 ]; then
+                  echo &quot;FATAL: opstrata-redis:6379 unreachable after 100 attempts, giving up.&quot;
+                  exit 1
+                fi
+                sleep 3
+              done
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits:   { cpu: 50m, memory: 32Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            runAsUser: 65534
+            capabilities: { drop: [&quot;ALL&quot;] }
+            seccompProfile: { type: RuntimeDefault }
+
+      # ---------------- 主容器 ----------------
+      containers:
+        - name: opstrata-service
+          # ★★ 这里改镜像版本（阿里云 ACR 仓库, 多架构 manifest: amd64+arm64）★★
+          # 新版本发布 = 重新 docker tag 并 push 同名 tag, 然后 rollout restart
+          image: registry.cn-beijing.aliyuncs.com/opstrata/service:latest
+          # Always: 换机器/换架构部署时避免节点缓存旧架构镜像(exec format error)
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 9001
+              protocol: TCP
+
+          env:
+            # 时区
+            - name: TZ
+              value: Asia/Shanghai
+
+            # -------- Opstrata 终端 Agent：后端经 WebSocket 连接终端 Pod 转发交互帧 --------
+            - name: OPSTRATA_TERMINAL_AGENT_URL
+              value: &quot;http://opstrata-terminal:8081&quot;
+            - name: OPSTRATA_TERMINAL_AGENT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: opstrata-secrets
+                  key: agentToken
+
+            # -------- 必填凭据走 Secret（优先级高于 config.yaml 中留空的字段） --------
+            - name: OPSTRATA_JWT_SIGNKEY
+              valueFrom:
+                secretKeyRef:
+                  name: opstrata-secrets
+                  key: jwtSignKey
+            - name: OPSTRATA_DATASOURCE_ENCRYPTION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: opstrata-secrets
+                  key: datasourceEncryptionKey
+            - name: OPSTRATA_DATASOURCE_ENCRYPTION_KEY_ID
+              value: &quot;primary&quot;
+            - name: OPSTRATA_DATASOURCE_ENCRYPTION_KEYS
+              valueFrom:
+                secretKeyRef:
+                  name: opstrata-secrets
+                  key: datasourceEncryptionKeys
+            # admin 初始口令【可选】: 默认不注入, 后端跳过建号, 首次打开页面会引导
+            # 设置 admin 密码(公开端点 /api/system/initAdmin)。自动化部署等需要
+            # 预置口令时, 在 opstrata-secrets 里加 adminPassword 键后放开下方注释:
+            # - name: OPSTRATA_ADMIN_PASSWORD
+            #   valueFrom:
+            #     secretKeyRef:
+            #       name: opstrata-secrets
+            #       key: adminPassword
+            - name: OPSTRATA_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: opstrata-secrets
+                  key: dbPassword
+
+            # 内置 Redis 未设置 requirepass、未接入飞书回调, 因此不注入对应凭据。
+            # 如需外接带口令 Redis: 加 OPSTRATA_REDIS_PASSWORD(secretKeyRef 注入);
+            # 如需飞书回调: 在 Secret 加 feishuVerificationToken/feishuEncryptKey 键后注入。
+
+          volumeMounts:
+            - name: config
+              mountPath: /app/config
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+            - name: delivery-artifacts
+              mountPath: /data/delivery-artifacts
+
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 1000m
+              memory: 1Gi
+
+          # 启动探针：防止慢启动被 liveness 反复杀掉
+          startupProbe:
+            httpGet:
+              path: /hello
+              port: http
+            periodSeconds: 5
+            failureThreshold: 60   # 5*60 = 300s 启动宽限
+
+          # 就绪探针：通过后才进入 Service Endpoints
+          readinessProbe:
+            httpGet:
+              path: /hello
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            failureThreshold: 6
+
+          # 存活探针：失败重启容器
+          livenessProbe:
+            httpGet:
+              path: /hello
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            failureThreshold: 6
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            privileged: false
+            readOnlyRootFilesystem: false   # service 可能要写 /tmp
+            runAsNonRoot: false             # 二进制默认以 root 启动时不要限制；如确认非 root，可改 true
+            capabilities:
+              drop: [&quot;ALL&quot;]
+            seccompProfile:
+              type: RuntimeDefault
+
+      volumes:
+        - name: config
+          configMap:
+            name: opstrata-service-config
+            items:
+              - key: config.yaml
+                path: config.yaml
+        - name: tmp
+          emptyDir: { sizeLimit: 200Mi }
+        - name: delivery-artifacts
+          persistentVolumeClaim:
+            claimName: opstrata-delivery-artifacts
+
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+
+---
+# =============================================================================
+#                          §7  Service - opstrata-service
+# =============================================================================
+apiVersion: v1
+kind: Service
+metadata:
+  name: opstrata-service
+  namespace: opstrata
+  labels:
+    app.kubernetes.io/name: opstrata-service
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 9001
+      targetPort: http
+      protocol: TCP
+  selector:
+    app.kubernetes.io/name: opstrata-service
+
+---
+# =============================================================================
+#                          §8  PodDisruptionBudget
+# =============================================================================
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: opstrata-service
+  namespace: opstrata
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: opstrata-service
+
+---
+# =============================================================================
+#                  §8b  Opstrata 终端 Agent（kubectl / SSH / 自由终端）
+# =============================================================================
+# 三件套设计(与 helm chart terminal-agent/terminal-rbac 一致):
+#   1) ServiceAccount opstrata-terminal: cluster-admin 等高权限只挂在它身上,
+#      后端 SA(opstrata) 保持 automountServiceAccountToken: false 无任何集群权限;
+#   2) 共享鉴权 Token: 存于上方 opstrata-secrets 的 agentToken 字段, 两端必须一致;
+#   3) Deployment + Service: 极简 Agent(--mode=terminal-agent), 在终端 Pod 内拉起
+#      交互式 shell, 后端仅做 WebSocket 帧转发; 会话级 kubeconfig 只写 0600 临时文件。
+# cluster-admin 绑定默认启用(见下方 ClusterRoleBinding + Deployment automountServiceAccountToken: true),
+# 支撑「Kubectl 远程集群·本集群」功能; 高权限只存在于终端 Pod, 后端 SA 仍无任何集群权限。
+# 收紧方式: 删除绑定并把 automountServiceAccountToken 改回 false(SSH/自由终端不受影响)。
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: opstrata-terminal
+  namespace: opstrata
+  labels:
+    app.kubernetes.io/name: opstrata-terminal
+    app.kubernetes.io/component: terminal
+    app.kubernetes.io/managed-by: kubectl
+
+---
+# cluster-admin 绑定: 授予终端 Pod 全集群读写, 支撑「Kubectl 远程集群·本集群」功能。
+# ★★★ 高危权限: 等同让所有能开终端会话的用户 implicit 拿到整个 K8s 集群的控制权,
+# 一旦终端凭据泄露即等于集群沦陷。终端会话仅超级管理员可开; 若需收紧,
+# 删除本 ClusterRoleBinding 并把下方 Deployment 的 automountServiceAccountToken 改回 false,
+# 删除后不影响 SSH 与自由终端, 仅「本集群」kubectl 连接会被 Agent 预检拒绝并提示。
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: opstrata-terminal-cluster-admin
+  labels:
+    app.kubernetes.io/name: opstrata-terminal
+    app.kubernetes.io/managed-by: kubectl
+subjects:
+  - kind: ServiceAccount
+    name: opstrata-terminal
+    namespace: opstrata
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-admin
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: opstrata-terminal
+  namespace: opstrata
+  labels:
+    app.kubernetes.io/name: opstrata-terminal
+    app.kubernetes.io/component: terminal
+    app.kubernetes.io/version: &quot;1.0.0&quot;
+    app.kubernetes.io/managed-by: kubectl
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: opstrata-terminal
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: opstrata-terminal
+        app.kubernetes.io/component: terminal
+    spec:
+      serviceAccountName: opstrata-terminal
+      # 终端 Pod 挂载 SA token: 配合上方 cluster-admin ClusterRoleBinding,
+      # 支撑「Kubectl 远程集群·本集群」(Agent 会话建立前会做凭据预检)。
+      # SSH 与自由终端不受此影响; 若删除上方绑定, 此处须同步改回 false 收敛凭据。
+      automountServiceAccountToken: true
+      containers:
+        - name: terminal-agent
+          # ★ 镜像版本与 service/web 同仓库同发版, 语义 tag: terminal
+          image: registry.cn-beijing.aliyuncs.com/opstrata/terminal:latest
+          imagePullPolicy: Always
+          # 不显式 command: 镜像 ENTRYPOINT 自带 tini+守护入口(stderr 落盘取证
+          # + 崩溃 3s 自愈), 覆盖 command 会绕过守护脚本退化为 pod 级重启
+          env:
+            - name: TZ
+              value: Asia/Shanghai
+            - name: OPSTRATA_TERMINAL_AGENT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: opstrata-secrets
+                  key: agentToken
+            - name: OPSTRATA_TERMINAL_AGENT_ADDR
+              value: &quot;:8081&quot;
+            # 多副本会话粘性: Agent 在 createSession 响应里自报本实例可达地址,
+            # 后端 WS 桥接直连该 Pod 绕过 Service 轮询(会话注册表在实例进程内存里)。
+            # 未注入时 Agent 自动探测 Pod IP(与本注入等价), 显式声明便于审计与排障。
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: OPSTRATA_TERMINAL_AGENT_ADVERTISE_ADDR
+              value: &quot;$(POD_IP):8081&quot;
+            # 后端服务间调用的固定 Origin 标识, 加入白名单放行
+            - name: OPSTRATA_TERMINAL_ALLOWED_ORIGINS
+              value: &quot;http://opstrata-service&quot;
+          ports:
+            - name: agent
+              containerPort: 8081
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8081
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8081
+            initialDelaySeconds: 10
+            periodSeconds: 15
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 16m
+              memory: 32Mi
+            limits:
+              cpu: &quot;1&quot;
+              memory: 256Mi
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65534
+            runAsGroup: 65534
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            seccompProfile: { type: RuntimeDefault }
+          volumeMounts:
+            # 会话级临时文件(kubeconfig 0600 等)写入 emptyDir, 根文件系统保持只读
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: opstrata-terminal
+  namespace: opstrata
+  labels:
+    app.kubernetes.io/name: opstrata-terminal
+    app.kubernetes.io/component: terminal
+    app.kubernetes.io/managed-by: kubectl
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: opstrata-terminal
+  ports:
+    - name: agent
+      port: 8081
+      targetPort: agent
+      protocol: TCP
+
+---
+# =============================================================================
+#                          §8c 节点 Shell - opstrata-nodeshell
+# =============================================================================
+# 特权常驻 DaemonSet：每个 Linux 节点一个 Pod，供平台「节点 Shell」功能通过
+# pods/exec + nsenter 进入宿主机环境。无 Service、无对外端口。
+# - 容器名固定 shell，sleep infinity 保活，privileged + hostPID 为功能必需；
+#   baseline PSA 会拒绝特权容器，默认 namespace 未开 enforce=restricted，可正常调度。
+# - 不自动挂载 SA Token，不给 cluster-admin：连接权限由接入 kubeconfig 控制。
+# - 更新策略 OnDelete：改镜像 tag 后需逐节点手动删除 Pod 重建，避免中断活跃会话。
+# - 仅需在目标集群安装一份；同一集群不要用 Helm 与本清单重复管理。
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: opstrata-nodeshell
+  namespace: opstrata
+  labels:
+    app.kubernetes.io/name: opstrata-nodeshell
+spec:
+  updateStrategy:
+    type: OnDelete
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: opstrata-nodeshell
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: opstrata-nodeshell
+    spec:
+      automountServiceAccountToken: false
+      hostPID: true
+      hostNetwork: false
+      nodeSelector:
+        kubernetes.io/os: linux
+      tolerations:
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
+          effect: NoSchedule
+        - key: node-role.kubernetes.io/master
+          operator: Exists
+          effect: NoSchedule
+      containers:
+        - name: shell
+          image: registry.cn-beijing.aliyuncs.com/opstrata/nodeshell:latest
+          imagePullPolicy: IfNotPresent
+          command: [&quot;sleep&quot;, &quot;infinity&quot;]
+          securityContext:
+            privileged: true
+            runAsUser: 0
+            readOnlyRootFilesystem: true
+          readinessProbe:
+            exec:
+              command: [&quot;nsenter&quot;, &quot;-t&quot;, &quot;1&quot;, &quot;-m&quot;, &quot;-u&quot;, &quot;-i&quot;, &quot;-n&quot;, &quot;-p&quot;, &quot;--&quot;, &quot;true&quot;]
+            initialDelaySeconds: 1
+            periodSeconds: 10
+            timeoutSeconds: 3
+          livenessProbe:
+            exec:
+              command: [&quot;sh&quot;, &quot;-c&quot;, &quot;command -v nsenter &gt;/dev/null &amp;&amp; test -r /proc/1/ns/mnt&quot;]
+            periodSeconds: 20
+            timeoutSeconds: 3
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+
+---
+# ★ 安全警告: 此策略默认未开启, 终端 Pod 当前可被命名空间内任意负载直达(8081),
+# 出网也不受限制; 生产环境建议启用(CNI 需支持 NetworkPolicy), 把出入面收口到白名单。
+# 网络收口(可选, 默认注释——与本清单 §13 策略一致, 开启会要求 CNI 支持 NetworkPolicy):
+# 仅后端可入终端 Pod; 终端 Pod 出网仅放行 DNS 与 443(API Server / kubeconfig 目标集群)。
+# kind: NetworkPolicy
+# metadata:
+#   name: opstrata-terminal
+#   namespace: opstrata
+# spec:
+#   podSelector:
+#     matchLabels:
+#       app.kubernetes.io/name: opstrata-terminal
+#   policyTypes:
+#     - Ingress
+#     - Egress
+#   ingress:
+#     - from:
+#         - podSelector:
+#             matchLabels:
+#               app.kubernetes.io/name: opstrata-service
+#       ports:
+#         - port: 8081
+#           protocol: TCP
+#   egress:
+#     - to:
+#         - namespaceSelector: {}
+#       ports:
+#         - port: 53
+#           protocol: UDP
+#         - port: 53
+#           protocol: TCP
+#     - to:
+#         - ipBlock:
+#             cidr: 0.0.0.0/0
+#       ports:
+#         - port: 443
+#           protocol: TCP
+
+---
+# =============================================================================
+#                          §9  Deployment - opstrata-web
+# =============================================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: opstrata-web
+  namespace: opstrata
+  labels:
+    app.kubernetes.io/name: opstrata-web
+    app.kubernetes.io/component: frontend
+    app.kubernetes.io/version: &quot;1.0.0&quot;
+    app.kubernetes.io/managed-by: kubectl
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: opstrata-web
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: opstrata-web
+        app.kubernetes.io/component: frontend
+    spec:
+      serviceAccountName: opstrata
+      automountServiceAccountToken: false
+      priorityClassName: system-cluster-critical
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: opstrata-web
+
+      containers:
+        - name: opstrata-web
+          # ★★ 这里改前端镜像版本（阿里云 ACR 仓库, 多架构 manifest: amd64+arm64） ★★
+          image: registry.cn-beijing.aliyuncs.com/opstrata/web:latest
+          imagePullPolicy: Always
+          command: [&quot;sh&quot;, &quot;-c&quot;]
+          args: [&quot;nginx -g &#x27;daemon off;&#x27;&quot;]
+          env:
+            - name: TZ
+              value: Asia/Shanghai
+
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/conf.d/opstrata.conf
+              subPath: nginx.conf
+              readOnly: true
+
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits:   { cpu: 500m, memory: 256Mi }
+
+          # 直接 curl /，nginx 默认 200 即视为健康
+          startupProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 5
+            failureThreshold: 30     # 5*30 = 150s 启动宽限
+
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 3
+
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 3
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            privileged: false
+            readOnlyRootFilesystem: false  # nginx 需要写 /var/cache /var/run /tmp
+            runAsNonRoot: false
+            capabilities:
+              # drop ALL 后必须补回 nginx root 启动的最小权限集:
+              #   CHOWN       启动时 chown /var/cache/nginx/* 给 worker 用户(101)
+              #   DAC_OVERRIDE/FOWNER  读写/属主校验旁路(缓存目录与 pid 文件)
+              #   SETUID/SETGID       master 降权为 worker 用户
+              #   NET_BIND_SERVICE    兜底绑定 80(当前 nginx.conf 监听 8080, 保留以防改回)
+              drop: [&quot;ALL&quot;]
+              add: [&quot;CHOWN&quot;, &quot;DAC_OVERRIDE&quot;, &quot;FOWNER&quot;, &quot;SETUID&quot;, &quot;SETGID&quot;, &quot;NET_BIND_SERVICE&quot;]
+            seccompProfile:
+              type: RuntimeDefault
+
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: opstrata-web-config
+            items:
+              - key: nginx.conf
+                path: nginx.conf
+
+      terminationGracePeriodSeconds: 15
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+
+---
+# =============================================================================
+#                          §10 Service - opstrata-web
+# =============================================================================
+# 默认 NodePort 30593，与 helm chart values-kind.yaml 一致，方便本地 kind 集群直接访问。
+# 删除 nodePort 字段即回落到默认 ClusterIP 模式。
+apiVersion: v1
+kind: Service
+metadata:
+  name: opstrata-web
+  namespace: opstrata
+  labels:
+    app.kubernetes.io/name: opstrata-web
+spec:
+  type: NodePort
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: 30593          # 与 chart 一致；删除即回落 ClusterIP
+      protocol: TCP
+  selector:
+    app.kubernetes.io/name: opstrata-web
+
+---
+# =============================================================================
+#                          §11  PodDisruptionBudget - opstrata-web
+# =============================================================================
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: opstrata-web
+  namespace: opstrata
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: opstrata-web
+
+---
+# =============================================================================
+#                          §12 Ingress（可选，注释示例）
+# =============================================================================
+# 取消下方整块注释即可启用。生产环境建议通过 Ingress 暴露 80/443，
+# 然后把 §10 的 Service type 改成 ClusterIP 即可。
+#
+# apiVersion: networking.k8s.io/v1
+# kind: Ingress
+# metadata:
+#   name: opstrata-web
+#   namespace: opstrata
+#   annotations:
+#     nginx.ingress.kubernetes.io/proxy-body-size: &quot;2050m&quot;
+#     nginx.ingress.kubernetes.io/proxy-request-buffering: &quot;off&quot;
+#     nginx.ingress.kubernetes.io/proxy-read-timeout: &quot;600&quot;
+#     nginx.ingress.kubernetes.io/proxy-send-timeout: &quot;600&quot;
+# spec:
+#   ingressClassName: nginx
+#   tls:
+#     - hosts: [opstrata.example.com]
+#       secretName: opstrata-tls
+#   rules:
+#     - host: opstrata.example.com
+#       http:
+#         paths:
+#           - path: /
+#             pathType: Prefix
+#             backend:
+#               service:
+#                 name: opstrata-web
+#                 port: { number: 80 }
+
+---
+# =============================================================================
+#                §13  NetworkPolicy（可选，默认注释不启用）
+# =============================================================================
+# ★ 安全警告: 本策略默认未开启, 平台各 Pod 的网络出入当前不受任何限制,
+# 生产环境建议按下方说明按需启用并逐步白名单化, 收敛攻击面(单 Pod 失陷后难以横向移动)。
+# ★ 默认不启用, 原因: 监控平台的核心功能依赖集群出站(拨测/Webhook/AI 接口/
+#   飞书钉钉告警通知/拉取远端数据源), 下面的最小白名单会把它们全部掐断。
+#
+# 若你的集群有严格出站管控需求, 取消注释并按需追加 egress 规则
+# (至少放行: DNS 53、MySQL 3306、Redis 6379、目标数据源/通知渠道的 80/443),
+# 同时给 §6 / §9 的 Pod 模板补上 app.kubernetes.io/part-of: opstrata 标签。
+#
+# apiVersion: networking.k8s.io/v1
+# kind: NetworkPolicy
+# metadata:
+#   name: opstrata
+#   namespace: opstrata
+# spec:
+#   podSelector:
+#     matchLabels:
+#       app.kubernetes.io/part-of: opstrata
+#   policyTypes:
+#     - Ingress
+#     - Egress
+#   ingress:
+#     - {}          # 放行全部 ingress(反代流量由 nginx 校验)
+#   egress:
+#     - {}          # ★ 生产收紧前先全放; 需要白名单化再逐条替换本条
+#
+# =============================================================================
+
+---
+# =============================================================================
+#                  §A  内置 MySQL（可选 —— 生产请接外部库）
+# =============================================================================
+# 注: 会话审计录制内容(asciicast v2)自 v2.x 起 gzip 压缩存于库表
+#     opstrata_terminal_session_record, 随库备份, 服务无需独立数据卷。
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: opstrata-mysql-data
+  namespace: opstrata
+spec:
+  accessModes: [&quot;ReadWriteOnce&quot;]
+  storageClassName: standard                    # kind 默认；生产换成 nfs-client / gp3
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: opstrata-mysql
+  namespace: opstrata
+  labels:
+    app.kubernetes.io/name: opstrata-mysql
+    app.kubernetes.io/component: database
+spec:
+  serviceName: opstrata-mysql-headless
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: opstrata-mysql
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: opstrata-mysql
+        app.kubernetes.io/component: database
+    spec:
+      containers:
+        - name: mysql
+          image: registry.cn-beijing.aliyuncs.com/opstrata/mysql:latest
+          # Always: 多架构 manifest, 换架构部署时避免节点缓存旧架构镜像(exec format error)
+          imagePullPolicy: Always
+          args:
+            - --default-authentication-plugin=mysql_native_password
+            - --character-set-server=utf8mb4
+            - --collation-server=utf8mb4_unicode_ci
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom: { secretKeyRef: { name: opstrata-secrets, key: dbPassword } }
+            - name: MYSQL_DATABASE
+              value: opstrata
+            # ★ 必须显式放开 root 远程授权: 部分镜像打包变体默认只建 root@localhost,
+            #   缺这条会导致跨 Pod 连接报 Error 1130 (Host ... is not allowed to connect)。
+            #   仅在数据目录为空的首次初始化生效; 已有旧卷不会重新初始化, 需手动补授权。
+            - name: MYSQL_ROOT_HOST
+              value: &quot;%&quot;
+          ports:
+            - name: mysql
+              containerPort: 3306
+              protocol: TCP
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/mysql
+          resources:
+            requests: { cpu: 200m, memory: 512Mi }
+            limits:   { cpu: 1000m, memory: 1Gi }
+          # ★ startupProbe 必须有: MySQL 8.0 首次初始化(建系统表空间+redo)在慢盘上常超 60s,
+          #   若 livenessProbe 先行探测会 kill 容器, 初始化中断留下脏数据目录,
+          #   之后每次启动报 MY-012960 (Cannot create redo log files) 死循环。
+          #   startupProbe 通过前不执行 liveness/readiness, 给初始化最长 10 分钟窗口。
+          startupProbe:
+            exec:
+              command: [&quot;sh&quot;, &quot;-c&quot;, &quot;mysqladmin ping -h 127.0.0.1&quot;]
+            periodSeconds: 10
+            failureThreshold: 60
+            timeoutSeconds: 5
+          readinessProbe:
+            exec:
+              command: [&quot;sh&quot;, &quot;-c&quot;, &quot;mysqladmin ping -h 127.0.0.1&quot;]
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            exec:
+              command: [&quot;sh&quot;, &quot;-c&quot;, &quot;mysqladmin ping -h 127.0.0.1&quot;]
+            periodSeconds: 30
+            timeoutSeconds: 10
+  volumeClaimTemplates:                          # ★ StatefulSet 专属：用 volumeClaimTemplates 自动建 PVC
+    - metadata:
+        name: data
+      spec:
+        accessModes: [&quot;ReadWriteOnce&quot;]
+        storageClassName: standard
+        resources:
+          requests:
+            storage: 5Gi
+---
+# MySQL 必须有 headless service 才能被 StatefulSet 的 serviceName 解析为 mysql-0.opstrata-mysql-headless
+apiVersion: v1
+kind: Service
+metadata:
+  name: opstrata-mysql-headless
+  namespace: opstrata
+  labels:
+    app.kubernetes.io/name: opstrata-mysql
+spec:
+  clusterIP: None
+  ports:
+    - name: mysql
+      port: 3306
+      targetPort: mysql
+  selector:
+    app.kubernetes.io/name: opstrata-mysql
+---
+# Service 名必须是 opstrata-mysql（与 §3 ConfigMap Database.host 严格一致）
+apiVersion: v1
+kind: Service
+metadata:
+  name: opstrata-mysql
+  namespace: opstrata
+  labels:
+    app.kubernetes.io/name: opstrata-mysql
+spec:
+  type: ClusterIP
+  ports:
+    - name: mysql
+      port: 3306
+      targetPort: mysql
+      protocol: TCP
+  selector:
+    app.kubernetes.io/name: opstrata-mysql
+
+---
+# =============================================================================
+#                  §B  内置 Redis（可选 —— 生产请接外部库）
+# =============================================================================
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: opstrata-redis-data
+  namespace: opstrata
+spec:
+  accessModes: [&quot;ReadWriteOnce&quot;]
+  storageClassName: standard                    # 与 mysql 相同，生产建议换专用 SSD 类
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: opstrata-redis
+  namespace: opstrata
+  labels:
+    app.kubernetes.io/name: opstrata-redis
+    app.kubernetes.io/component: cache
+spec:
+  serviceName: opstrata-redis-headless
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: opstrata-redis
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: opstrata-redis
+        app.kubernetes.io/component: cache
+    spec:
+      containers:
+        - name: redis
+          image: registry.cn-beijing.aliyuncs.com/opstrata/redis:latest
+          # Always: 多架构 manifest, 换架构部署时避免节点缓存旧架构镜像(exec format error)
+          imagePullPolicy: Always
+          command: [&quot;redis-server&quot;]
+          args:
+            - --save
+            - &quot;60&quot;
+            - &quot;1000&quot;
+            - --appendonly
+            - &quot;yes&quot;
+            - --maxmemory
+            - 256mb
+            - --maxmemory-policy
+            - allkeys-lru
+          ports:
+            - name: redis
+              containerPort: 6379
+              protocol: TCP
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits:   { cpu: 500m, memory: 256Mi }
+          readinessProbe:
+            exec: { command: [&quot;redis-cli&quot;, &quot;ping&quot;] }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            exec: { command: [&quot;redis-cli&quot;, &quot;ping&quot;] }
+            initialDelaySeconds: 15
+            periodSeconds: 20
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [&quot;ReadWriteOnce&quot;]
+        storageClassName: standard
+        resources:
+          requests:
+            storage: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: opstrata-redis-headless
+  namespace: opstrata
+  labels:
+    app.kubernetes.io/name: opstrata-redis
+spec:
+  clusterIP: None
+  ports:
+    - name: redis
+      port: 6379
+      targetPort: redis
+  selector:
+    app.kubernetes.io/name: opstrata-redis
+---
+# Service 名必须是 opstrata-redis（与 §3 ConfigMap Redis.host 严格一致）
+apiVersion: v1
+kind: Service
+metadata:
+  name: opstrata-redis
+  namespace: opstrata
+  labels:
+    app.kubernetes.io/name: opstrata-redis
+spec:
+  type: ClusterIP
+  ports:
+    - name: redis
+      port: 6379
+      targetPort: redis
+      protocol: TCP
+  selector:
+    app.kubernetes.io/name: opstrata-redis</pre>
+            </div>
+            <div class="dep-note"><svg class="ic"><use href="#i-bell"/></svg> <span>清单 Secret 段内置的默认密钥仅用于起步验证。生产部署请用 <b>openssl rand</b> 重新生成 jwtSignKey / datasourceEncryptionKey / dbPassword / agentToken 后再 apply；数据源加密密钥丢失将导致已保存的数据源凭证无法解密。</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Helm Chart -->
+      <div class="dep-panel" data-panel="2">
+        <div class="dep-head"><span class="dep-tag prod">生产推荐</span><h3>Helm Chart 部署</h3></div>
+        <p class="dep-desc">统一编排后端、前端、MySQL / Redis 与可选终端组件，通过 values 分层覆盖环境差异，升级与回滚由 Helm 管理。适合生产环境的长期运行与多环境交付。</p>
+        <div class="dep-grid">
+          <div class="dep-side">
+            <div class="dep-box">
+              <h4><svg class="ic"><use href="#i-check"/></svg> 前置要求</h4>
+              <ul>
+                <li><svg class="ic"><use href="#i-check"/></svg> Helm 3.8+ 与可用 kube-context</li>
+                <li><svg class="ic"><use href="#i-check"/></svg> 确认目标 namespace 与节点架构</li>
+                <li><svg class="ic"><use href="#i-check"/></svg> 提前创建数据库口令 / JWT / 加密密钥 Secret</li>
+                <li><svg class="ic"><use href="#i-check"/></svg> 生产启用持久化并选择 StorageClass</li>
+              </ul>
+            </div>
+            <div class="dep-box">
+              <h4><svg class="ic"><use href="#i-book"/></svg> 关键 values</h4>
+              <ul>
+                <li><svg class="ic"><use href="#i-check"/></svg> mysql.auth.existingSecret.name</li>
+                <li><svg class="ic"><use href="#i-check"/></svg> service.jwtSignKeySecret.name</li>
+                <li><svg class="ic"><use href="#i-check"/></svg> service.datasourceEncryptionKeySecret.name</li>
+                <li><svg class="ic"><use href="#i-check"/></svg> mysql / redis persistence.enabled</li>
+                <li><svg class="ic"><use href="#i-check"/></svg> nodeShell.enabled(常驻节点 Shell)</li>
+              </ul>
+            </div>
+          </div>
+          <div class="dep-main">
+            <div class="codeblock">
+              <div class="cb-bar"><span class="cb-dots"><i></i><i></i><i></i></span><span class="cb-title">bash · 创建 Secret 并安装(尖括号为自备值)</span><button class="cb-copy" data-code="s-helm"><svg class="ic"><use href="#i-layers"/></svg> 复制</button></div>
+              <pre id="s-helm"># 0) 获取 Chart: 从项目代码仓库取出 docs/deploy/helmchart 整个目录(含 templates/ 与 values.yaml)
+
+# 1) 创建命名空间(已存在则跳过)
+kubectl --context &lt;目标context&gt; create namespace opstrata
+
+# 2) 创建数据库口令与数据源加密密钥 Secret
+kubectl --context &lt;目标context&gt; -n opstrata create secret generic opstrata-local-secrets \
+  --from-literal=mysql-root-password='&lt;数据库口令&gt;' \
+  --from-literal=datasourceEncryptionKey='&lt;独立随机密钥&gt;'
+
+# 3) 创建 JWT 签名密钥 Secret
+kubectl --context &lt;目标context&gt; -n opstrata create secret generic opstrata-jwt-signkey \
+  --from-literal=jwtSignKey='&lt;至少32位随机签名密钥&gt;'
+
+# 4) 在 Chart 目录的上级位置安装(环境 values 固定各组件实际发布的镜像版本)
+helm upgrade --install opstrata ./helmchart \
+  --kube-context &lt;目标context&gt; -n opstrata \
+  -f ./helmchart/values.yaml -f &lt;环境values&gt; \
+  --set mysql.auth.existingSecret.name=opstrata-local-secrets \
+  --set service.datasourceEncryptionKeySecret.name=opstrata-local-secrets \
+  --set service.jwtSignKeySecret.name=opstrata-jwt-signkey
+
+# 5) 确认全部 Pod Ready
+kubectl --context &lt;目标context&gt; -n opstrata get pods</pre>
+            </div>
+            <div class="codeblock">
+              <div class="cb-bar"><span class="cb-dots"><i></i><i></i><i></i></span><span class="cb-title">values.yaml · 完整配置(665 行, 带注释) · docs/deploy/helmchart/</span><button class="cb-copy" data-code="y-helm"><svg class="ic"><use href="#i-layers"/></svg> 复制</button></div>
+              <pre id="y-helm"># Default values for opstrata.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
+imagePullSecrets: []
+# 固定 tag(web/service) + 多架构 manifest list 的发布形态下必须 Always:
+# IfNotPresent 会在节点已缓存同名 tag 时跳过拉取, 发布后 Pod 继续跑旧镜像;
+# 跨架构节点命中另一架构的本地缓存时还会 exec format error。与裸 K8s 清单对齐。
+imagePullPolicy: Always
+
+# podSecurityLevel 控制 Pod 安全上下文限制等级: disabled / restricted
+# disabled(默认): 不注入额外安全上下文, 兼容已有部署;
+# restricted: 注入 Pod 级安全上下文(runAsNonRoot / seccomp / fsGroup 等),
+#   容器级安全上下文在各 container 模板中单独控制。
+podSecurityLevel: disabled
+
+# securityContext 容器级安全上下文默认值, 在 podSecurityLevel=restricted 时生效
+securityContext:
+  runAsNonRoot: true
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: [ALL]
+
+# webSecurityContext web(Nginx)容器安全上下文: 需要绑定低端口(80)所以保留 CAP_NET_BIND_SERVICE,
+# 且 nginx 主进程以 root 启动后降权, 不设 runAsNonRoot。
+webSecurityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: [ALL]
+    add: [NET_BIND_SERVICE]
+
+# podSecurityContext Pod 级安全上下文默认值, 在 podSecurityLevel=restricted 时生效
+podSecurityContext:
+  seccompProfile:
+    type: RuntimeDefault
+
+service:
+  image:
+    repository: registry.cn-beijing.aliyuncs.com/opstrata/service
+    tag: &quot;latest&quot;
+
+  # 站点对外访问地址(不带结尾斜杠), 用于告警通知里生成跳转链接(查看图表/屏蔽/认领)。
+  # 留空时通知模板中不渲染跳转链接。
+  externalUrl: &quot;&quot;
+
+  # 后端副本数。多副本高可用为内置默认行为, 1 个或 N 个副本都可直接部署, 无需再改开关。
+  replicas: 1
+  backupStorage:
+    hostPath: &quot;&quot;
+  artifactStorage:
+    existingClaim: &quot;&quot;
+    storageClass: null
+    accessModes: [ReadWriteOnce]
+    size: 20Gi
+
+  # 是否暴露 /metrics 自监控指标端点, 供 Prometheus 抓取
+  enableMetrics: true
+  # 非空时抓取 /metrics 需携带 Authorization: Bearer &lt;token&gt;
+  metricsToken: &quot;&quot;
+
+  # 是否开放免鉴权的自助注册端点 /api/system/register。
+  # 该端点接受完整建号请求体(含 role 与 tenants), 开放后任何人都能给自己签出超级管理员角色
+  # 并加入任意租户, 属于直接的接管入口, 因此默认关闭, 关闭时该路由根本不注册(返回 404)。
+  # 正规建号请在「人员管理」页面操作, 走需鉴权且受权限控制的 /api/opstrata/user/userCreate。
+  enableOpenRegister: false
+
+  # 允许跨域携带凭证访问的前端源白名单, 形如 https://opstrata.example.com, 支持 *.example.com
+  # 留空表示不回显跨域响应头, 即只允许同源访问。本 Chart 的前端与后端由同一个 nginx 反代, 本就同源,
+  # 只有把前端单独部署到别的域名时才需要填。
+  allowedOrigins: []
+
+  # 端口转发允许的命名空间白名单(全局级)。
+  # 留空时仅拒绝系统命名空间(kube-system 等), 其余放行(向后兼容);
+  # 非空时仅允许列表内的命名空间, 适用于多租户共用集群需收敛转发范围的场景。
+  portForwardNamespaceWhitelist: []
+
+  # 是否开启 net/http/pprof 调试端点, 默认关闭。
+  # pprof 会暴露内存对象、goroutine 栈与命令行参数, 其中可能夹带配置值与令牌片段,
+  # 且 /debug/pprof/profile 可被反复触发拖慢进程, 仅排障时临时打开。
+  enablePprof: false
+  # pprof 监听地址, 留空回落到 127.0.0.1:9999。务必只绑回环地址,
+  # 需要本地访问时用 kubectl port-forward 转发, 不要绑 0.0.0.0 让它随 Service 暴露出去。
+  pprofAddr: &quot;127.0.0.1:9999&quot;
+
+  # 登录失败限流策略, 用于挡住针对口令的在线暴力破解。
+  # 失败次数按登录标识记在 Redis 上, 达到阈值后锁定一段时间, 登录成功立即清零。
+  login:
+    # 锁定前允许的连续失败次数, 填 0 或负数时回落到默认值 5
+    maxFailures: 5
+    # 达到阈值后的锁定时长(分钟), 填 0 或负数时回落到默认值 15
+    lockMinutes: 15
+
+  # 登录令牌的签名密钥, 是整套鉴权体系的信任根。
+  # 留空时进程会自动生成临时随机密钥并打印安全告警: 多副本部署会因各副本密钥不一致而互相踢掉登录态,
+  # Pod 重建后所有令牌立即失效。生产环境必须显式设置一个不少于 32 位的随机字符串,
+  # 例如 openssl rand -hex 32 的输出。
+  # 若不希望密钥出现在 ConfigMap 中, 可保持此项为空并通过 Deployment 的
+  # 环境变量 OPSTRATA_JWT_SIGNKEY 从 Secret 注入, 环境变量优先级更高。
+  jwtSignKey: &quot;&quot;
+  jwtSignKeySecret:
+    # Secret 名称, 留空表示不启用; 填了之后由环境变量 OPSTRATA_JWT_SIGNKEY 注入,
+    # 上面的 jwtSignKey 可以保持为空, 密钥就不会落到 ConfigMap 里。
+    name: &quot;&quot;
+    # Secret 中存放密钥的键名
+    key: &quot;jwtSignKey&quot;
+
+  # 数据源凭据的 AES-256-GCM active key 必须从已有 Secret 注入，不能复用 JWT 密钥。
+  # 可用 openssl rand -hex 32 生成；Secret 丢失后已有密文无法恢复，多副本必须引用相同 Secret。
+  datasourceEncryptionKeySecret:
+    name: &quot;&quot;
+    key: &quot;datasourceEncryptionKey&quot;
+  # active key 的稳定标识；切换密钥时必须同时更换此 ID。
+  datasourceEncryptionKeyId: &quot;primary&quot;
+  # 可选历史 keyring，Secret 值格式为 old-id=&lt;key&gt;,older-id=&lt;key&gt;。
+  # 轮换时先加入旧 active key，再切换 active key/ID；确认密文迁移后才能移除历史 key。
+  datasourceEncryptionKeyringSecret:
+    name: &quot;&quot;
+    key: &quot;datasourceEncryptionKeys&quot;
+
+  # 内置超管账号 admin 的初始口令, 仅在数据库中还没有 admin 用户时生效(首次安装/清空数据库后)。
+  # 不设(默认留空)时后端跳过建号, 首次打开页面会引导通过「初始化管理员」界面设置密码,
+  # 无需在部署文件里预置; 仅自动化部署等需要预置口令的场景再按以下两种方式之一注入:
+  #   1) 直接写 adminPassword, 口令会以明文形式出现在 Deployment 的 env 中;
+  #   2) 推荐: 保持 adminPassword 为空, 改用 adminPasswordSecret 从已有 Secret 读取。
+  adminPassword: &quot;&quot;
+  adminPasswordSecret:
+    # Secret 名称, 留空表示不启用
+    name: &quot;&quot;
+    # Secret 中存放口令的键名
+    key: &quot;adminPassword&quot;
+
+  # MySQL 连接口令。配置文件会被渲染成 ConfigMap, 而 ConfigMap 是明文存储、
+  # 凡有 get configmap 权限的人都能读到, 因此口令不再写进 config, 改由环境变量
+  # OPSTRATA_DB_PASSWORD 注入(环境变量优先级高于配置文件)。
+  # 三种取值来源, 由 Deployment 按以下优先级选用:
+  #   1) dbPasswordSecret 从已有 Secret 读取(推荐);
+  #   2) 直接写 dbPassword, 口令会以明文形式出现在 Deployment 的 env 中;
+  #   3) 两项都为空且启用了内置 MySQL 时, 自动复用 mysql.auth.password。
+  dbPassword: &quot;&quot;
+  dbPasswordSecret:
+    # Secret 名称, 留空表示不启用
+    name: &quot;&quot;
+    # Secret 中存放口令的键名
+    key: &quot;dbPassword&quot;
+
+  # Redis 连接口令, 留空表示无口令。Chart 内置的 Redis 未设置 requirepass,
+  # 因此默认留空即可; 对接外部带口令的 Redis 时再按下面两种方式之一注入。
+  redisPassword: &quot;&quot;
+  redisPasswordSecret:
+    # Secret 名称, 留空表示不启用
+    name: &quot;&quot;
+    # Secret 中存放口令的键名
+    key: &quot;redisPassword&quot;
+
+  # 历史告警事件的归档清理策略, 开启后每天定时删除超过保留期的事件
+  historyEventArchive:
+    enabled: false
+    retentionDays: 90
+    cron: &quot;0 4 * * *&quot;
+    batchDays: 1
+
+  # Alertmanager 出站访问策略, 用于挡住 SSRF: 该模块会按用户填写的地址发起请求,
+  # 不加限制时可被用来探测内网服务。allowedHosts 为空表示不限制主机名, 支持 *.example.com 形式的通配。
+  # 对接集群内 Alertmanager 时才把 allowPrivateNetworks 打开, 并且必须同时把实际的
+  # Service DNS 名称写进 allowedHosts, 只放开私网、不限制主机名等于没有防护。
+  alertmanager:
+    allowedHosts: []
+    allowPrivateNetworks: false
+    requestTimeout: 10s
+    secretUpdate:
+      enabled: false
+      namespace: &quot;&quot;
+      name: &quot;&quot;
+      key: alertmanager.yaml
+
+  # Opstrata 终端的 kubectl 模式配置。
+  # 打开 clusterAdmin.enabled 后, 会为后端 ServiceAccount 挂载令牌并绑定内置的 cluster-admin ClusterRole,
+  # 使 Pod 内自带的 kubectl 拥有全集群读写权限。仅超级管理员可用该功能, 属于高权限操作, 生产环境请谨慎开启。
+  # 开启时需同时把 serviceAccount.create 设为 true(或提供已存在的 serviceAccount.name)。
+  terminal:
+    clusterAdmin:
+      enabled: false
+
+    # Opstrata 终端 Agent(与 service/web 同仓库同发版, 语义 tag: terminal):
+    # 极简 Agent 以 terminal 专用 ServiceAccount 运行, 在终端 Pod 内拉起交互式 shell,
+    # kubectl/SSH 会话经它代理, 与 api/terminal.go 的 WebSocket 桥接对接。
+    agent:
+      replicas: 1
+      image:
+        repository: registry.cn-beijing.aliyuncs.com/opstrata/terminal
+        tag: &quot;latest&quot;
+
+      # 终端 Pod 网络收口开关: 默认开启 NetworkPolicy(仅后端可入、出网仅 DNS+TCP 443)。
+      # 策略实际生效依赖部署环境的网络插件; enabled: false 不生成此 NetworkPolicy。
+      networkPolicy:
+        enabled: true
+        # 非 DNS 出网规则替换默认列表(不是追加); [] 仅保留 DNS, 不允许其他出网。
+        # 每项仅支持 cidr(IPv4 / 纯 IPv6 CIDR)和 ports(1-65535 的 TCP 整数端口数组)。
+        # 按实际目标精确配置, 例如 cidr: 10.20.0.10/32, ports: [6443, 3306]。
+        egress:
+          - cidr: 0.0.0.0/0
+            ports: [443]
+
+  # 出站访问策略(SSRF 防护), 覆盖所有用户可控的出站请求:
+  # 拨测(HTTP/TCP/SSL/ICMP)、通知 Webhook、自愈 Hook、数据源(Prometheus/Loki/Jaeger)地址等。
+  # 不加限制时这些地址可被用来探测内网服务(云环境上还包括元数据接口 169.254.169.254)。
+  # allowedHosts 语义: [] 空表示不限制主机名但私网拦截仍生效; 裸 &quot;*&quot; 或精确条目表示管理员显式放行,
+  # IP 层额外放行 loopback, 但 link-local(含云元数据 169.254.169.254)/multicast/unspecified 始终硬拦,
+  # 私网(RFC1918/ULA)仍由 allowPrivateNetworks 单独裁决。
+  # 首次部署默认 &quot;*&quot; 全局放行, 开箱即用; 生产环境建议收紧为白名单条目并关闭私网放行。
+  outbound:
+    allowedHosts: [&quot;*&quot;]
+    allowPrivateNetworks: true
+
+  # 飞书卡片按钮回调端点 (POST /api/callback/feishu/card) 的校验配置。
+  # 该端点免鉴权, 必须配置 callbackEncryptKey 或 callbackVerificationToken 之一,
+  # 否则请求会被直接拒绝(避免暴露一个匿名可写的接口)。
+  # 开通步骤: 飞书开放平台 -&gt; 你的应用 -&gt; 事件与回调 -&gt; 将「请求地址」填为
+  #   http://&lt;Opstrata 外网地址&gt;:9001/api/callback/feishu/card
+  # 再把该页面的 Verification Token / Encrypt Key 抄到下面两项。
+  # 未配置时卡片上的「认领告警」「屏蔽告警」按钮会返回 401, 但「查看图表」按钮不受影响(它不经过后端)。
+  feishu:
+    # 飞书开放平台&quot;事件订阅&quot;中的 Verification Token, 校验请求体的 token 字段
+    callbackVerificationToken: &quot;&quot;
+    # 飞书开放平台的 Encrypt Key, 校验请求头签名(timestamp + nonce + key + body 的 SHA256)
+    callbackEncryptKey: &quot;&quot;
+    # 上面两项都为空时是否仍然放行, 默认 false; 仅在内网自测时临时打开
+    callbackAllowUnverified: false
+    # 通过卡片&quot;屏蔽&quot;按钮创建静默规则的默认时长(分钟), 按钮自带时长时以按钮为准
+    callbackSilenceMinutes: 60
+
+  # 会话管理页「登录来源地理位置」解析, 程序已内置 GeoLite2-City 库, 开箱即用, 无需配置。
+  # dbPath 仅在需要用外部更新版本的 .mmdb 覆盖内置库时才填(需另行挂载进容器); 留空即用内置库。
+  geoip:
+    dbPath: &quot;&quot;
+
+  resources:
+    requests:
+      memory: 50Mi
+      cpu: 50m
+    limits:
+      memory: 1Gi
+      cpu: 1
+
+  config: |-
+    Server:
+      port: &quot;9001&quot;
+      mode: &quot;release&quot;
+      externalUrl: {{ .Values.service.externalUrl | quote }}
+      enableMetrics: {{ .Values.service.enableMetrics }}
+      metricsToken: {{ .Values.service.metricsToken | quote }}
+      enableOpenRegister: {{ .Values.service.enableOpenRegister }}
+      allowedOrigins: {{ .Values.service.allowedOrigins | toJson }}
+      enablePprof: {{ .Values.service.enablePprof }}
+      pprofAddr: {{ .Values.service.pprofAddr | quote }}
+      trustedProxies: []
+      portForwardNamespaceWhitelist: {{ .Values.service.portForwardNamespaceWhitelist | toJson }}
+      readHeaderTimeout: 5s
+      readTimeout: 30s
+      # 写超时需覆盖 AI 同步接口最长推理耗时(日报/周报生成等可达分钟级), 30s 会致 502
+      writeTimeout: 300s
+      idleTimeout: 120s
+      maxHeaderBytes: 1048576
+      # 节点 Shell 特权调试 Pod 的镜像拉取凭据 Secret 名(可选)。
+      # 节点 Shell 通过 nsenter 特权 Pod(部署在 kube-system)进入宿主机, Pod 使用
+      # registry.cn-beijing.aliyuncs.com/opstrata/nodeshell 私有镜像, 私有仓库需
+      # kubernetes.io/dockerconfigjson 类型 Secret 才能拉取。
+      # 该 Secret 必须存在于 kube-system 命名空间(与节点 Shell Pod 同命名空间)。
+      # 留空 = 不设置 imagePullSecrets(本地 kind 等已把镜像预加载进节点的场景)。
+    
+    Database:
+      type: mysql
+      host: {{ .Release.Name }}-mysql
+      port: 3306
+      user: root
+      # 口令刻意留空: 本段会渲染成 ConfigMap, 明文写在这里等于公开。
+      # 实际取值由 Deployment 的环境变量 OPSTRATA_DB_PASSWORD 注入, 优先级高于配置文件。
+      pass: &quot;&quot;
+      dbName: opstrata
+      timeout: 10s
+    
+    Redis:
+      host: {{ .Release.Name }}-redis
+      port: 6379
+      # 同 Database.pass, 需要口令时用环境变量 OPSTRATA_REDIS_PASSWORD 注入。
+      pass: &quot;&quot;
+      database: 0
+    
+    Jwt:
+      expire: 18000
+      signKey: {{ .Values.service.jwtSignKey | quote }}
+
+    Login:
+      maxFailures: {{ .Values.service.login.maxFailures }}
+      lockMinutes: {{ .Values.service.login.lockMinutes }}
+
+    Alertmanager:
+      allowedHosts: {{ .Values.service.alertmanager.allowedHosts | toJson }}
+      allowPrivateNetworks: {{ .Values.service.alertmanager.allowPrivateNetworks }}
+      requestTimeout: {{ .Values.service.alertmanager.requestTimeout | quote }}
+      secretNamespace: {{ if .Values.service.alertmanager.secretUpdate.enabled }}{{ .Release.Namespace | quote }}{{ else }}&quot;&quot;{{ end }}
+      secretName: {{ if .Values.service.alertmanager.secretUpdate.enabled }}{{ required &quot;service.alertmanager.secretUpdate.name is required when secretUpdate is enabled&quot; .Values.service.alertmanager.secretUpdate.name | quote }}{{ else }}&quot;&quot;{{ end }}
+      secretKey: {{ .Values.service.alertmanager.secretUpdate.key | quote }}
+
+    Outbound:
+      allowedHosts: {{ .Values.service.outbound.allowedHosts | toJson }}
+      allowPrivateNetworks: {{ .Values.service.outbound.allowPrivateNetworks }}
+
+    HistoryEventArchive:
+      enabled: {{ .Values.service.historyEventArchive.enabled }}
+      retentionDays: {{ .Values.service.historyEventArchive.retentionDays }}
+      cron: {{ .Values.service.historyEventArchive.cron | quote }}
+      batchDays: {{ .Values.service.historyEventArchive.batchDays }}
+
+    Feishu:
+      callbackVerificationToken: {{ .Values.service.feishu.callbackVerificationToken | quote }}
+      callbackEncryptKey: {{ .Values.service.feishu.callbackEncryptKey | quote }}
+      callbackAllowUnverified: {{ .Values.service.feishu.callbackAllowUnverified }}
+      callbackSilenceMinutes: {{ .Values.service.feishu.callbackSilenceMinutes }}
+
+    Delivery:
+      artifactDir: /data/delivery-artifacts
+
+    GeoIP:
+      dbPath: {{ .Values.service.geoip.dbPath | quote }}
+
+  nodeSelector: {}
+
+  tolerations: []
+
+  livenessProbe:
+    httpGet:
+      path: /hello
+      port: 9001
+    initialDelaySeconds: 10
+    periodSeconds: 10
+
+  readinessProbe:
+    httpGet:
+      path: /hello
+      port: 9001
+    initialDelaySeconds: 5
+    periodSeconds: 10
+
+web:
+  image:
+    repository: registry.cn-beijing.aliyuncs.com/opstrata/web
+    tag: &quot;latest&quot;
+  replicas: 1
+  affinity: {}
+
+  resources:
+    requests:
+      memory: 50Mi
+      cpu: 50m
+    limits:
+      memory: 1Gi
+      cpu: 1
+
+  livenessProbe:
+    httpGet:
+      path: /
+      port: 80
+    initialDelaySeconds: 10
+    periodSeconds: 10
+
+  readinessProbe:
+    httpGet:
+      path: /
+      port: 80
+    initialDelaySeconds: 5
+    periodSeconds: 10
+
+  config: |-
+    server {
+      listen 80;
+    
+      root /app;
+      index index.html index.htm;
+    
+      # 静态产物文件名带内容 hash, 可长期缓存; 缺失时必须返回 404,
+      # 否则会被 try_files 回退成 index.html, 浏览器按 JS 解析 HTML 会直接白屏。
+      location /static/ {
+        add_header Cache-Control &quot;public, max-age=31536000, immutable&quot;;
+        try_files $uri =404;
+      }
+    
+      # index.html 必须禁止缓存, 否则旧页面会持续请求发布后已删除的旧 chunk。
+      location = /index.html {
+        add_header Cache-Control &quot;no-cache, no-store, must-revalidate&quot;;
+        expires -1;
+
+        # 安全响应头(2026-11-10 审计 P2-2): 与 frontend/opstrata.conf 及裸 K8s 清单对齐。
+        # nginx 规则下子块一旦有 add_header 就不再继承 server/location 级的头,
+        # 故安全头需在每个有 add_header 的块内重复声明。
+        add_header X-Content-Type-Options &quot;nosniff&quot; always;
+        add_header X-Frame-Options &quot;SAMEORIGIN&quot; always;
+        add_header Referrer-Policy &quot;strict-origin-when-cross-origin&quot; always;
+
+        # CSP 必须挂在真正返回 HTML 文档的响应上: SPA 路由经 try_files 回退会
+        # internal redirect 到本块, nginx 规则下子块一旦有 add_header 就不再继承
+        # location / 的头, 故 CSP 需在此直接声明, 浏览器才能从 document 响应读到。
+        add_header Content-Security-Policy &quot;default-src &#x27;self&#x27;; script-src &#x27;self&#x27; &#x27;unsafe-inline&#x27; &#x27;unsafe-eval&#x27;; style-src &#x27;self&#x27; &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data: blob: https:; font-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27; ws: wss:; frame-src &#x27;self&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;self&#x27;; form-action &#x27;self&#x27;&quot; always;
+      }
+    
+      location = /metrics {
+        proxy_pass http://{{ include &quot;opstrata.componentName&quot; (dict &quot;root&quot; . &quot;component&quot; &quot;service&quot;) }}:9001/metrics;
+        # $http_host 保留端口: 与 /api/ 同口径($host 会丢端口, 见下方 /api/ 注释)
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_pass_request_headers on;
+      }
+    
+      # 值班大屏内嵌 Grafana 的反向代理(可选)。若集群内部署了 Grafana 且希望以子路径
+      # /grafana/ 嵌入到值班大屏, 通过 service.web.grafanaUpstream 指定其 Service 地址,
+      # 并在 Grafana 侧设置 root_url=/grafana/ + serve_from_sub_path=true。
+      {{- if .Values.web.grafanaUpstream }}
+      location /grafana/ {
+        proxy_pass http://{{ .Values.web.grafanaUpstream }};
+        # $http_host 保留端口: 与 /api/ 同口径($host 会丢端口, 见下方 /api/ 注释)
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        # Host 被上层代理改写的场景(如 Ingress)下, 后端终端 WS 的同源兜底
+        # 依赖该头(terminal.go X-Forwarded-Host), 与 DEPLOYMENT.md 要求一致
+        proxy_set_header X-Forwarded-Host $http_host;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection &quot;upgrade&quot;;
+        proxy_read_timeout 300;
+      }
+      {{- end }}
+    
+      location / {
+        add_header Access-Control-Allow-Origin *;
+        add_header Access-Control-Allow-Methods &#x27;GET, POST, OPTIONS&#x27;;
+        add_header Access-Control-Allow-Headers &#x27;DNT,X-Mx-ReqToken,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Authorization&#x27;;
+        # 安全响应头: 本块有自己的 add_header, 不会继承 server 级, 需在此重复声明
+        add_header X-Content-Type-Options &quot;nosniff&quot; always;
+        add_header X-Frame-Options &quot;SAMEORIGIN&quot; always;
+        add_header Referrer-Policy &quot;strict-origin-when-cross-origin&quot; always;
+        try_files $uri $uri/ /index.html;
+      }
+    
+      # /api/ 带尾斜杠: 纯前缀 &quot;location /api&quot; 会把任何 /api 开头的 SPA 页面路由也劫持进后端(404)
+      location = /api/opstrata/delivery/agent/artifact {
+        client_max_body_size 512m;
+        client_body_timeout 600s;
+        proxy_connect_timeout 10s;
+        proxy_send_timeout 600s;
+        proxy_read_timeout 600s;
+        proxy_request_buffering off;
+        proxy_buffering off;
+        proxy_http_version 1.1;
+        proxy_set_header Connection &quot;&quot;;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_pass http://{{ include &quot;opstrata.componentName&quot; (dict &quot;root&quot; . &quot;component&quot; &quot;service&quot;) }}:9001;
+      }
+
+      location /api/ {
+        add_header Access-Control-Allow-Origin *;
+        add_header Access-Control-Allow-Methods &#x27;GET, POST, OPTIONS&#x27;;
+        add_header Access-Control-Allow-Headers &#x27;DNT,X-Mx-ReqToken,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Authorization&#x27;;
+        proxy_connect_timeout 300;
+        proxy_read_timeout 300;
+        proxy_send_timeout 300;
+        proxy_buffer_size 128k;
+        proxy_buffers 4 256k;
+        proxy_busy_buffers_size 256k;
+        proxy_request_buffering off;
+        proxy_ssl_server_name on;
+        proxy_ssl_protocols TLSv1.2;
+        proxy_pass http://{{ include &quot;opstrata.componentName&quot; (dict &quot;root&quot; . &quot;component&quot; &quot;service&quot;) }}:9001;
+        # 必须用 $http_host(保留客户端请求的完整 Host, 含端口)而非 $host(会丢端口)。
+        # 否则经 NodePort/带端口地址访问时, 浏览器 Origin 带端口而转发给后端的 Host 不含端口,
+        # Opstrata 终端 WebSocket 握手的同源校验(比对 host:port)会误判为跨站, 握手被拒返回 400。
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_pass_request_headers on;
+        # Opstrata 终端(kubectl/SSH)通过 /api/opstrata/terminal/ws 建立 WebSocket 长连接,
+        # 必须转发协议升级头, 否则后端收不到 Upgrade/Connection, 握手会以 400 not websocket protocol 失败。
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection &quot;upgrade&quot;;
+      }
+    
+      error_page 500 502 503 504 /500.html;
+    
+      client_max_body_size 2050m;
+      client_body_buffer_size 1024k;
+    
+      keepalive_timeout 10;
+    }
+
+  service:
+    type: NodePort
+#    nodePort: 30080
+
+  ingress:
+    enabled: false
+    className: &quot;&quot;
+    annotations:
+      kubernetes.io/ingress.class: nginx
+      nginx.ingress.kubernetes.io/proxy-body-size: &quot;2050m&quot;
+      nginx.ingress.kubernetes.io/proxy-request-buffering: &quot;off&quot;
+      nginx.ingress.kubernetes.io/proxy-read-timeout: &quot;600&quot;
+      nginx.ingress.kubernetes.io/proxy-send-timeout: &quot;600&quot;
+    hosts:
+      - host: opstrata.x.com
+        paths:
+          - path: /
+            pathType: ImplementationSpecific
+    tls: []
+
+serviceAccount:
+  create: false
+  annotations: {}
+  name: &quot;&quot;
+
+job:
+  image:
+    # SQL 导入 Job 用的客户端镜像(与 MySQL 同仓库分发, 避免依赖外网中转)
+    repository: registry.cn-beijing.aliyuncs.com/opstrata/mysql
+    tag: &quot;latest&quot;
+
+  mysql:
+    host: &quot;&quot;
+    username: root
+    # 留空时自动复用下面 mysql.auth 的口令。同一个口令在 values 里写多份很容易改一处漏一处,
+    # 结果 SQL 导入 Job 连不上库, 因此默认留空、只维护 mysql.auth 一处。
+    password: &quot;&quot;
+    database: opstrata
+
+mysql:
+  enabled:  true
+
+  image:
+    repository: registry.cn-beijing.aliyuncs.com/opstrata/mysql
+    tag: &quot;latest&quot;
+
+  auth:
+    # 内置 MySQL 的 root 口令, 同时也是 Opstrata 连接数据库用的口令
+    # (service.dbPassword 与 service.dbPasswordSecret 都留空时自动复用这一项)。
+    # 必须直接设置或通过下面的 existingSecret 从 Secret 注入。
+    password: &quot;&quot;
+    # 从已有 Secret 读取 root 口令, 填了 name 之后上面的 password 不再生效,
+    # 口令也就不会以明文出现在 StatefulSet 与 Job 的 env 中。
+    existingSecret:
+      name: &quot;&quot;
+      key: &quot;mysql-root-password&quot;
+    database: opstrata
+
+  persistence:
+    enabled:  false
+    storageClass: &quot;hostpath&quot;
+    accessModes: &quot;ReadWriteOnce&quot;
+    size: 5Gi
+
+redis:
+  enabled:  true
+
+  image:
+    repository: registry.cn-beijing.aliyuncs.com/opstrata/redis
+    tag: &quot;latest&quot;
+
+  persistence:
+    enabled:  false
+    storageClass: &quot;hostpath&quot;
+    accessModes: &quot;ReadWriteOnce&quot;
+    size: 1Gi
+
+# 内置 SkyWalking 平台自监控子栈(OAP + BanyanDB)。
+# enabled=true 时: 部署 OAP/BanyanDB, 后端注入 skywalking-go agent 上报地址与
+# SELF_SKYWALKING_OAP seed 门控环境变量, 启动时自动创建 skywalking-self 数据源。
+skywalking:
+  selfMonitoring:
+    enabled: false
+
+    oap:
+      image:
+        repository: docker.1ms.run/apache/skywalking-oap-server
+        tag: &quot;10.2.0&quot;
+      # OAP JVM 内存(按环境缩配, kind 建议 -Xmx1g)
+      # limit 3Gi: 2Gi 已两次被 OOMKilled(堆外/直接内存随 BanyanDB 全块扫描增长),
+      # 堆仍保持 -Xmx1g, 多余空间留给堆外(direct buffer/armeria/压缩指针元空间)
+      javaOpts: &quot;-Xms512m -Xmx1g&quot;
+      resources:
+        requests:
+          cpu: 200m
+          memory: 1Gi
+        limits:
+          cpu: &quot;1&quot;
+          memory: 3Gi
+
+    banyandb:
+      image:
+        repository: docker.1ms.run/apache/skywalking-banyandb
+        tag: &quot;0.8.0&quot;
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+        limits:
+          cpu: 500m
+          memory: 768Mi
+      persistence:
+        enabled: true
+        storageClass: &quot;hostpath&quot;
+        accessModes: &quot;ReadWriteOnce&quot;
+        size: 5Gi
+
+    ui:
+      image:
+        repository: docker.1ms.run/apache/skywalking-ui
+        tag: &quot;10.2.0&quot;
+      # NodePort 直接暴露给宿主机浏览器(0 表示不暴露, 仅集群内访问)
+      nodePort: 30594
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64Mi
+        limits:
+          cpu: 200m
+          memory: 256Mi
+
+initContainers:
+  wait:
+    image:
+      repository: docker.1ms.run/busybox
+      tag: &quot;1.36.1&quot;
+
+# 每个 Linux 节点常驻一个高权限 Shell Pod，按集群显式启用。
+nodeShell:
+  enabled: false
+  image:
+    repository: registry.cn-beijing.aliyuncs.com/opstrata/nodeshell
+    tag: &quot;latest&quot;
+  imagePullPolicy: IfNotPresent
+  imagePullSecrets: []
+  nodeSelector:
+    kubernetes.io/os: linux
+  tolerations:
+    - key: node-role.kubernetes.io/control-plane
+      operator: Exists
+      effect: NoSchedule
+    - key: node-role.kubernetes.io/master
+      operator: Exists
+      effect: NoSchedule
+  resources:
+    requests:
+      cpu: 10m
+      memory: 16Mi
+    limits:
+      cpu: 100m
+      memory: 64Mi</pre>
+            </div>
+            <div class="dep-note"><svg class="ic"><use href="#i-bell"/></svg> <span>MySQL / Redis 持久化默认关闭，生产务必开启并验证备份恢复；数据源加密密钥建议 <b>openssl rand -hex 32</b> 独立生成，不复用 JWT 签名密钥，多副本必须引用相同 keyring。</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 怎么选 ============ -->
+<section class="section alt">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">WHICH WAY</span>
+      <h2 class="sec-title">不知道选哪个？看你的场景</h2>
+      <p class="sec-desc">三种方式部署的是同一套平台，数据不互通但能力完全一致。先用轻量方式验证，再迁移到生产方式。</p>
+    </div>
+    <div class="choose-grid">
+      <a class="path-card reveal" href="javascript:void(0)" onclick="deployActivate(0)">
+        <span class="pc-icon green"><svg class="ic"><use href="#i-bolt"/></svg></span>
+        <span class="pc-step">单机 · 快速验证</span>
+        <h3>选 Docker Compose</h3>
+        <p>5 分钟看到完整平台；适合体验功能、内部演示、无 K8s 的单机轻量运行。</p>
+        <span class="pc-link">查看部署步骤 <svg class="ic"><use href="#i-arrow"/></svg></span>
+      </a>
+      <a class="path-card reveal" href="javascript:void(0)" onclick="deployActivate(1)">
+        <span class="pc-icon cyan"><svg class="ic"><use href="#i-layers"/></svg></span>
+        <span class="pc-step">标准集群 · 可重复落盘</span>
+        <h3>选 K8s 一体化清单</h3>
+        <p>一份 YAML 全栈部署，配置直观、改动简单；适合想完全掌控每个资源的团队。</p>
+        <span class="pc-link">查看部署步骤 <svg class="ic"><use href="#i-arrow"/></svg></span>
+      </a>
+      <a class="path-card reveal" href="javascript:void(0)" onclick="deployActivate(2)">
+        <span class="pc-icon indigo"><svg class="ic"><use href="#i-cluster"/></svg></span>
+        <span class="pc-step">生产 · 长期运行</span>
+        <h3>选 Helm Chart</h3>
+        <p>values 分层覆盖、升级回滚可控；适合多环境交付与生产长期运行。</p>
+        <span class="pc-link">查看部署步骤 <svg class="ic"><use href="#i-arrow"/></svg></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 页脚 ============ -->
+<footer class="footer">
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <a class="brand" href="index.html"><span class="logo"><svg><use href="#i-logo"/></svg></span><span>Opstrata</span></a>
+      <p>一体化运维与研发交付平台<br/>基础设施 × 自动化 × 研发交付</p>
+      <span class="license">Apache 2.0 License</span>
+    </div>
+    <div class="foot-col"><h4>平台</h4><a href="index.html#capabilities">功能全景</a><a href="index.html#scenarios">适用场景</a><a href="index.html#value">平台价值</a></div>
+    <div class="foot-col"><h4>部署</h4><a href="#ways">部署方式总览</a><a href="https://github.com/xpriju/Opstrata" target="_blank" rel="noopener">项目仓库</a><a href="index.html#faq">常见问题</a></div>
+    <div class="foot-col"><h4>社区</h4><a href="https://github.com/xpriju/Opstrata/issues" target="_blank" rel="noopener">问题反馈</a><a href="https://github.com/xpriju/Opstrata" target="_blank" rel="noopener">GitHub</a></div>
+  </div>
+  <div class="wrap foot-bottom"><span>© 2026 Opstrata. 统一运维与研发交付，让协作贯通全程。</span><span>Built for SRE, Platform &amp; Development Teams</span></div>
+</footer>
+
+<script src="assets/js/main.js"></script>
+<script>
+(function () {
+  "use strict";
+  /* Tab 切换 */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll("#deployTabs .dep-tab"));
+  var panels = Array.prototype.slice.call(document.querySelectorAll("#deployTabs .dep-panel"));
+  window.deployActivate = function (index) {
+    tabs.forEach(function (tab, i) {
+      tab.classList.toggle("active", i === index);
+      tab.setAttribute("aria-selected", i === index ? "true" : "false");
+    });
+    panels.forEach(function (panel, i) { panel.classList.toggle("active", i === index); });
+    document.getElementById("deployTabs").scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  tabs.forEach(function (tab, index) {
+    tab.addEventListener("click", function () { window.deployActivate(index); });
+  });
+  /* 复制按钮 */
+  document.querySelectorAll(".cb-copy").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var text = document.getElementById(btn.getAttribute("data-code")).textContent;
+      function done() {
+        var old = btn.innerHTML;
+        btn.innerHTML = "✓ 已复制";
+        setTimeout(function () { btn.innerHTML = old; }, 1600);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { fallback(text); done(); });
+      } else { fallback(text); done(); }
+      function fallback(t) {
+        var ta = document.createElement("textarea");
+        ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
