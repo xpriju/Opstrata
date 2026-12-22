@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MCP 服务 · 让 Claude Code / Cursor 读懂你的 Kubernetes 集群</title>
+<meta name="description" content="Opstrata 内置 MCP AI 服务：通过 Streamable HTTP 把整理后的集群拓扑、去重事件、错误日志与 Helm 变更暴露给 Claude Code、Cursor、Copilot 等 AI 客户端。严格复用 K8s RBAC，Secret 自动脱敏，全程审计，可一键关闭。" />
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+<link rel="stylesheet" href="assets/css/style.css?v=20261222mcp" />
+</head>
+<body>
+
+<!-- ============ SVG 图标精灵 ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-logo" viewBox="0 0 64 64">
+    <path d="M32 6 55 19v6H42L32 19.35 22 25H9v-6L32 6Z" fill="currentColor"/>
+    <path d="M9 29h10v6H9zM45 29h10v6H45z" fill="currentColor"/>
+    <path d="M9 39h13l10 5.65L42 39h13v6L32 58 9 45v-6Z" fill="currentColor"/>
+  </symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6l6 6-6 6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5zm-9 9l9 5 9-5m-18 4l9 5 9-5" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-cluster" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="5" rx="1.3" stroke="currentColor" stroke-width="1.6" fill="none"/><rect x="2" y="17" width="6" height="5" rx="1.3" stroke="currentColor" stroke-width="1.6" fill="none"/><rect x="16" y="17" width="6" height="5" rx="1.3" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M12 7.5v5M5 17v-4.5h14V17" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="i-ai" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="3" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M12 3v4M8 12h.01M16 12h.01M9 16h6" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="12" cy="1.8" r="1.2" fill="currentColor"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.5l8 3v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10v-6l8-3z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4.5h6a3 3 0 013 3V21a3 3 0 00-3-3H4V4.5zm16 0h-6a3 3 0 00-3 3V21a3 3 0 013-3h6V4.5z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 1112 0c0 6 2 7 2 7H4s2-1 2-7zm4 10a2 2 0 004 0" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 20h18M6 16v-5m6 5V5m6 11V9" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M12 7v5l3.5 2" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M7 9l3 3-3 3m6 0h4" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path d="M12 2a10 10 0 00-3.2 19.5c.5.1.7-.2.7-.5v-2c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.6 1 1.6 1 1 1.7 2.5 1.2 3.1.9.1-.7.4-1.2.7-1.5-2.3-.3-4.7-1.2-4.7-5.2 0-1.2.4-2.1 1.1-2.9-.1-.3-.5-1.4.1-2.9 0 0 .9-.3 2.9 1.1a9.8 9.8 0 015.2 0c2-1.4 2.9-1.1 2.9-1.1.6 1.5.2 2.6.1 2.9.7.8 1.1 1.7 1.1 2.9 0 4-2.4 4.9-4.7 5.2.4.3.7 1 .7 2v2.6c0 .3.2.6.7.5A10 10 0 0012 2z" fill="currentColor"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5l5 5 5-5M4 19h16" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3L16.9 7.1M7.1 16.9l-1.8 1.8" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 019.5 3.5a8.5 8.5 0 1011 11z" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linejoin="round"/></symbol>
+</svg>
+
+<!-- ============ 顶部导航 ============ -->
+<header class="nav" id="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html" aria-label="Opstrata 首页">
+      <span class="logo"><svg><use href="#i-logo"/></svg></span>
+      <span>Opstrata</span>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="index.html">首页</a>
+      <a href="index.html#capabilities">功能全景</a>
+      <a href="index.html#scenarios">适用场景</a>
+      <a href="deploy.html">部署</a>
+      <a href="mcp.html" class="active">MCP 服务</a>
+      <a href="index.html#faq">常见问题</a>
+      <a href="about.html">关于我们</a>
+    </nav>
+    <div class="nav-cta">
+      <button class="theme-toggle" id="themeToggle" aria-label="切换深浅色主题" title="切换深浅色主题"><svg class="ic tt-moon"><use href="#i-moon"/></svg><svg class="ic tt-sun"><use href="#i-sun"/></svg></button>
+      <a class="btn btn-ghost hide-sm" href="https://github.com/xpriju/Opstrata" target="_blank" rel="noopener"><svg class="ic"><use href="#i-github"/></svg> GitHub</a>
+      <a class="btn btn-primary" href="http://124.223.113.162:30593" target="_blank" rel="noopener">在线演示 <svg class="ic"><use href="#i-arrow"/></svg></a>
+      <button class="menu-toggle" id="menuToggle" aria-label="菜单"><svg class="ic"><use href="#i-menu"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<!-- ============ MCP Hero ============ -->
+<section class="mcp-hero" id="top">
+  <div class="glow glow-a"></div>
+  <div class="glow glow-b"></div>
+  <div class="wrap mcp-hero-inner">
+    <div>
+      <span class="badge"><span class="dot"></span> 内置 MCP AI 服务 · 只读安全 · 开箱即用</span>
+      <h1>让 Claude Code / Cursor<br/><em>真正读懂你的 Kubernetes 集群</em></h1>
+      <p class="mcp-hero-desc">不再把大段原始 YAML 倾倒给 AI。Opstrata 通过标准 MCP 协议输出整理后的集群拓扑、去重事件、时间线与 Helm 变更，AI 拿到的是排障上下文，而不是噪声。</p>
+      <div class="mcp-hero-actions">
+        <a class="btn btn-primary btn-lg" href="#quickstart">三步开始接入 <svg class="ic"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-outline-light btn-lg" href="#tools">查看 9 个只读工具 <svg class="ic"><use href="#i-terminal"/></svg></a>
+      </div>
+      <div class="mcp-hero-tags">
+        <span><svg class="ic"><use href="#i-check"/></svg> 复用平台 RBAC 权限</span>
+        <span><svg class="ic"><use href="#i-check"/></svg> Secret 自动脱敏</span>
+        <span><svg class="ic"><use href="#i-check"/></svg> 全程审计留痕</span>
+        <span><svg class="ic"><use href="#i-check"/></svg> 支持 --no-mcp 关闭</span>
+      </div>
+    </div>
+
+    <!-- AI 排障终端模拟 -->
+    <div class="mcp-terminal" aria-hidden="true">
+      <div class="mcp-term-bar">
+        <span class="win-dots"><i></i><i></i><i></i></span>
+        <span class="mcp-term-title">Claude Code · opstrata MCP</span>
+        <span class="mcp-term-conn"><span class="dot" style="width:6px;height:6px;border-radius:50%;background:#34d399;display:inline-block"></span>已连接</span>
+      </div>
+      <div class="mcp-term-body">
+        <div class="mcp-msg user">payment-api 为什么一直重启？帮我快速定位。</div>
+        <div class="mcp-tool-list">
+          <div class="mcp-tool-step"><span class="ts-ico"><svg class="ic" style="width:11px;height:11px"><use href="#i-check"/></svg></span><code>list_clusters</code><small>1 个集群</small></div>
+          <div class="mcp-tool-step"><span class="ts-ico"><svg class="ic" style="width:11px;height:11px"><use href="#i-check"/></svg></span><code>get_incident_context</code><small>12 条事件 · 3 个异常 Pod</small></div>
+          <div class="mcp-tool-step"><span class="ts-ico"><svg class="ic" style="width:11px;height:11px"><use href="#i-check"/></svg></span><code>get_resource_summary</code><small>deployment/payment-api</small></div>
+        </div>
+        <div class="mcp-msg ai">定位结果：<b>payment-api</b> 最近 1 小时发生 <span class="hl">3 次 OOMKill</span>，集中在 revision 12 发布后。容器内存上限 <span class="hl">256Mi</span>，实际峰值约 <span class="hl">340Mi</span>；关联事件显示节点内存压力正常，建议先回滚发布或临时把 limit 调到 512Mi。</div>
+      </div>
+      <div class="mcp-term-foot">
+        <span><svg class="ic"><use href="#i-shield"/></svg> RBAC 校验通过</span>
+        <span><svg class="ic"><use href="#i-shield"/></svg> Secret 已脱敏</span>
+        <span><svg class="ic"><use href="#i-clock"/></svg> 3 步工具调用 · 1.8s</span>
+      </div>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="stats">
+      <div class="stat"><strong>9</strong><span>只读排障工具</span></div>
+      <div class="stat"><strong>3<span> 步</span></strong><span>完成客户端接入</span></div>
+      <div class="stat"><strong>100<span>%</span></strong><span>复用现有 RBAC</span></div>
+      <div class="stat"><strong>0</strong><span>原始 Secret 明文</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 为什么不一样 ============ -->
+<section class="section" id="why">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <span class="kicker">WHY MCP</span>
+      <h2 class="sec-title">不是把 kubectl 塞给 AI，而是给它可推理的上下文</h2>
+      <p class="sec-desc">从协议层、权限层到数据层都为 AI 排障而设计，让每一次回答都更快、更准、更安全。</p>
+    </div>
+    <div class="mcp-values reveal">
+      <div class="mcp-card">
+        <span class="pc-icon indigo"><svg class="ic"><use href="#i-layers"/></svg></span>
+        <h3>整理后的上下文</h3>
+        <p>返回集群拓扑、去重事件、错误日志与时间线摘要，而不是成百上千行原始 YAML。AI 排障更快，Token 消耗更低。</p>
+      </div>
+      <div class="mcp-card">
+        <span class="pc-icon cyan"><svg class="ic"><use href="#i-shield"/></svg></span>
+        <h3>严格复用 K8s RBAC</h3>
+        <p>令牌绑定租户与用户，每个工具都校验对应的平台 API 权限。没有权限的资源，AI 一样看不到。</p>
+      </div>
+      <div class="mcp-card">
+        <span class="pc-icon violet"><svg class="ic"><use href="#i-ai"/></svg></span>
+        <h3>敏感数据自动脱敏</h3>
+        <p>Secret 的 data / stringData 强制打码，password、token、kubeconfig、Bearer 等敏感键递归脱敏，输出超过 32KB 自动截断。</p>
+      </div>
+      <div class="mcp-card">
+        <span class="pc-icon green"><svg class="ic"><use href="#i-book"/></svg></span>
+        <h3>只读且可审计</h3>
+        <p>全部工具只读，不会修改集群。每次调用写入审计日志（MCP 工具调用），记录工具、参数摘要、耗时与结果。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 架构数据流 ============ -->
+<section class="section dark-band mcp-arch" id="arch">
+  <div class="wrap">
+    <div class="sec-head center light reveal">
+      <span class="kicker">HOW IT WORKS</span>
+      <h2 class="sec-title">一次调用，四层安全过滤</h2>
+      <p class="sec-desc">标准 Streamable HTTP JSON-RPC 2.0，无状态、易接入；所有请求都在 Opstrata 内部完成鉴权、脱敏与审计。</p>
+    </div>
+
+    <div class="arch-flow reveal">
+      <div class="arch-node">
+        <h4><svg class="ic"><use href="#i-terminal"/></svg> AI 客户端</h4>
+        <p>任意支持 MCP 的客户端</p>
+        <ul>
+          <li>Claude Code</li>
+          <li>Cursor</li>
+          <li>VS Code / Copilot</li>
+        </ul>
+      </div>
+      <div class="arch-arrow"><svg class="ic"><use href="#i-arrow"/></svg></div>
+      <div class="arch-node core">
+        <h4><svg class="ic"><use href="#i-ai"/></svg> Opstrata MCP Gateway</h4>
+        <p>统一入口 <code style="font-family:var(--mono);color:#67e8f9">POST /mcp</code>，在进程内完成安全治理</p>
+        <ul>
+          <li>个人令牌鉴权（租户 + 用户绑定）</li>
+          <li>按工具检查平台 RBAC 权限</li>
+          <li>敏感字段脱敏 + 输出截断</li>
+          <li>调用审计日志</li>
+        </ul>
+      </div>
+      <div class="arch-arrow"><svg class="ic"><use href="#i-arrow"/></svg></div>
+      <div class="arch-node">
+        <h4><svg class="ic"><use href="#i-cluster"/></svg> 集群与发布数据</h4>
+        <p>复用已有数据源与只读服务</p>
+        <ul>
+          <li>Kubernetes 集群数据源</li>
+          <li>事件 / 时间线 / 拓扑</li>
+          <li>Helm Release 与修订差异</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="arch-detail reveal">
+      <div class="arch-points">
+        <div class="arch-point">
+          <span class="ap-ico"><svg class="ic"><use href="#i-shield"/></svg></span>
+          <div><b>鉴权在入口完成</b><span>请求头 <code style="font-family:var(--mono)">Authorization: Bearer mcp_xxx</code>，无效、过期或已吊销的令牌直接返回 401。</span></div>
+        </div>
+        <div class="arch-point">
+          <span class="ap-ico"><svg class="ic"><use href="#i-layers"/></svg></span>
+          <div><b>权限与用户完全一致</b><span>令牌携带的用户与租户注入请求上下文，工具内部调用平台权限判定；复合工具需要具备全部子权限。</span></div>
+        </div>
+        <div class="arch-point">
+          <span class="ap-ico"><svg class="ic"><use href="#i-ai"/></svg></span>
+          <div><b>输出在服务端治理</b><span>统一序列化后再脱敏和限长，客户端拿到的永远是处理后的安全结果。</span></div>
+        </div>
+        <div class="arch-point">
+          <span class="ap-ico"><svg class="ic"><use href="#i-book"/></svg></span>
+          <div><b>审计可追溯</b><span>每次工具调用都记录审计类型「MCP 工具调用」，包含令牌前缀、工具名、参数摘要与耗时。</span></div>
+        </div>
+      </div>
+
+      <div class="codeblock">
+        <div class="cb-bar">
+          <span class="cb-dots"><i></i><i></i><i></i></span>
+          <span class="cb-title">POST /mcp · tools/call 请求与响应示例</span>
+          <button class="cb-copy" data-copy="code-jsonrpc">复制</button>
+        </div>
+<pre id="code-jsonrpc">// 请求
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "method": "tools/call",
+  "params": {
+    "name": "get_incident_context",
+    "arguments": {
+      "clusterId": "prod-cluster",
+      "namespace": "order",
+      "sinceSeconds": 3600,
+      "limit": 30
+    }
+  }
+}
+
+// 响应（已脱敏、已截断）
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"overview\":{...},\"events\":[...],\"pods\":[...]}"
+      }
+    ],
+    "isError": false
+  }
+}</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 快速开始 ============ -->
+<section class="section" id="quickstart">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <span class="kicker">QUICK START</span>
+      <h2 class="sec-title">三步接入你的 AI 客户端</h2>
+      <p class="sec-desc">无需额外部署组件，创建令牌后把 URL 与请求头配置到客户端即可。</p>
+    </div>
+
+    <div class="mcp-steps reveal">
+      <div class="mcp-step-card">
+        <span class="mcp-step-num">01</span>
+        <h3>创建个人 MCP 令牌</h3>
+        <p>登录 Opstrata，在个人中心进入 <b>「MCP 服务」</b> 标签页，点击创建令牌并选择有效期。</p>
+        <div class="token-mock">
+          <div class="tm-row"><label>令牌名称</label><strong>我的 Claude Code</strong><span class="tm-pill">正常</span></div>
+          <div class="tm-row"><label>令牌（仅展示一次）</label><strong>mcp_a1b2c3d4••••••••</strong></div>
+          <div class="tm-row"><label>权限范围</label><strong>当前租户 · 等同本人角色</strong></div>
+        </div>
+      </div>
+      <div class="mcp-step-card">
+        <span class="mcp-step-num">02</span>
+        <h3>配置 AI 客户端</h3>
+        <p>在 Claude Code、Cursor 或 VS Code 中填入端点 <b>https://&lt;你的 Opstrata 地址&gt;/mcp</b>，并携带 <b>Authorization: Bearer</b> 请求头。</p>
+        <div class="token-mock">
+          <div class="tm-row"><label>传输方式</label><strong>Streamable HTTP</strong></div>
+          <div class="tm-row"><label>端点</label><strong>/mcp</strong></div>
+          <div class="tm-row"><label>请求头</label><strong>Authorization: Bearer mcp_...</strong></div>
+        </div>
+      </div>
+      <div class="mcp-step-card">
+        <span class="mcp-step-num">03</span>
+        <h3>直接用自然语言排障</h3>
+        <p>回到 AI 对话框，直接提问。AI 会自动选择工具、按权限查询并整理结论，无需你手写 JSON 或 kubectl 命令。</p>
+        <div class="token-mock">
+          <div class="tm-row"><label>你可以这样问</label><strong>「order 命名空间为什么有 Pod 一直重启？」</strong></div>
+          <div class="tm-row"><label>AI 自动执行</label><strong>list_pods → get_incident_context</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 客户端配置 Tabs -->
+    <div class="mcp-client reveal" id="clientTabs">
+      <div class="cli-bar" role="tablist">
+        <button class="cli-tab active" data-cli="claude" role="tab" aria-selected="true"><svg class="ic"><use href="#i-terminal"/></svg> Claude Code</button>
+        <button class="cli-tab" data-cli="cursor" role="tab" aria-selected="false"><svg class="ic"><use href="#i-ai"/></svg> Cursor</button>
+        <button class="cli-tab" data-cli="vscode" role="tab" aria-selected="false"><svg class="ic"><use href="#i-layers"/></svg> VS Code / Copilot</button>
+        <button class="cli-tab" data-cli="curl" role="tab" aria-selected="false"><svg class="ic"><use href="#i-activity"/></svg> curl 自检</button>
+      </div>
+
+      <div class="cli-panel active" data-cli-panel="claude">
+        <p class="cli-panel-desc">在终端执行一条命令即可添加 MCP 服务器，把令牌和地址替换为你的实际值。</p>
+        <div class="codeblock">
+          <div class="cb-bar">
+            <span class="cb-dots"><i></i><i></i><i></i></span>
+            <span class="cb-title">终端 · Claude Code</span>
+            <button class="cb-copy" data-copy="code-claude">复制</button>
+          </div>
+<pre id="code-claude">claude mcp add --transport http opstrata https://&lt;Opstrata地址&gt;/mcp \
+  --header "Authorization: Bearer mcp_你的令牌"</pre>
+        </div>
+      </div>
+
+      <div class="cli-panel" data-cli-panel="cursor">
+        <p class="cli-panel-desc">在项目根目录创建 <code>.cursor/mcp.json</code>，或在 Cursor 设置的 MCP 配置中加入以下内容。</p>
+        <div class="codeblock">
+          <div class="cb-bar">
+            <span class="cb-dots"><i></i><i></i><i></i></span>
+            <span class="cb-title">.cursor/mcp.json</span>
+            <button class="cb-copy" data-copy="code-cursor">复制</button>
+          </div>
+<pre id="code-cursor">{
+  "mcpServers": {
+    "opstrata": {
+      "url": "https://&lt;Opstrata地址&gt;/mcp",
+      "headers": {
+        "Authorization": "Bearer mcp_你的令牌"
+      }
+    }
+  }
+}</pre>
+        </div>
+      </div>
+
+      <div class="cli-panel" data-cli-panel="vscode">
+        <p class="cli-panel-desc">在项目根目录创建 <code>.vscode/mcp.json</code>，在 Copilot Chat 中启用 MCP 服务器。</p>
+        <div class="codeblock">
+          <div class="cb-bar">
+            <span class="cb-dots"><i></i><i></i><i></i></span>
+            <span class="cb-title">.vscode/mcp.json</span>
+            <button class="cb-copy" data-copy="code-vscode">复制</button>
+          </div>
+<pre id="code-vscode">{
+  "servers": {
+    "opstrata": {
+      "type": "http",
+      "url": "https://&lt;Opstrata地址&gt;/mcp",
+      "headers": {
+        "Authorization": "Bearer mcp_你的令牌"
+      }
+    }
+  }
+}</pre>
+        </div>
+      </div>
+
+      <div class="cli-panel" data-cli-panel="curl">
+        <p class="cli-panel-desc">不接客户端也能先验证端点连通性、令牌有效性与工具列表。</p>
+        <div class="codeblock">
+          <div class="cb-bar">
+            <span class="cb-dots"><i></i><i></i><i></i></span>
+            <span class="cb-title">终端 · MCP 端点自检</span>
+            <button class="cb-copy" data-copy="code-curl">复制</button>
+          </div>
+<pre id="code-curl"># 1. 初始化握手
+curl -s https://&lt;Opstrata地址&gt;/mcp \
+  -H "Authorization: Bearer mcp_你的令牌" \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"curl","version":"1.0"}}}'
+
+# 2. 查看工具列表
+curl -s https://&lt;Opstrata地址&gt;/mcp \
+  -H "Authorization: Bearer mcp_你的令牌" \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 工具清单 ============ -->
+<section class="section alt" id="tools">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <span class="kicker">TOOL CATALOG</span>
+      <h2 class="sec-title">9 个只读工具，覆盖排障主路径</h2>
+      <p class="sec-desc">每个工具都对应平台已有查询能力与权限节点。拥有什么权限，AI 才能看到什么数据。</p>
+    </div>
+
+    <div class="tool-grid reveal">
+      <div class="tool-group">
+        <div class="tool-group-head">
+          <span class="pc-icon indigo"><svg class="ic"><use href="#i-cluster"/></svg></span>
+          <h3>集群概览<small>先看全局，再下钻</small></h3>
+        </div>
+        <ul class="tool-list">
+          <li class="tool-item">
+            <div class="tool-item-top"><code>list_clusters</code><span class="tool-perm">clusterList</span></div>
+            <p><em>「列出我有权限查看的集群」</em> — 返回可访问的 Kubernetes 数据源列表。</p>
+          </li>
+          <li class="tool-item">
+            <div class="tool-item-top"><code>get_cluster_summary</code><span class="tool-perm">clusterOverview</span></div>
+            <p><em>「prod 集群现在整体健康吗？」</em> — 返回集群节点、工作负载与异常概览。</p>
+          </li>
+          <li class="tool-item">
+            <div class="tool-item-top"><code>get_resource_topology</code><span class="tool-perm">clusterTopology</span></div>
+            <p><em>「这个 Deployment 影响到哪些 Service 和 Pod？」</em> — 返回资源拓扑关系，可按命名空间收窄。</p>
+          </li>
+        </ul>
+      </div>
+
+      <div class="tool-group">
+        <div class="tool-group-head">
+          <span class="pc-icon cyan"><svg class="ic"><use href="#i-activity"/></svg></span>
+          <h3>故障排查<small>定位根因的核心组合</small></h3>
+        </div>
+        <ul class="tool-list">
+          <li class="tool-item">
+            <div class="tool-item-top"><code>get_incident_context</code><span class="tool-perm">4 项权限</span></div>
+            <p><em>「帮我看看 order 命名空间这一小时发生了什么」</em> — 一次聚合概览、事件、异常 Pod 与时间线。</p>
+          </li>
+          <li class="tool-item">
+            <div class="tool-item-top"><code>list_pods</code><span class="tool-perm">clusterPods</span></div>
+            <p><em>「列出重启次数最多的 Pod」</em> — 支持命名空间、关键字、仅异常、节点、排序与分页。</p>
+          </li>
+          <li class="tool-item">
+            <div class="tool-item-top"><code>query_timeline</code><span class="tool-perm">clusterTimeline</span></div>
+            <p><em>「最近 30 分钟 payment-api 有哪些变更和事件？」</em> — 按资源、来源、级别、时间范围查询时间线。</p>
+          </li>
+        </ul>
+      </div>
+
+      <div class="tool-group">
+        <div class="tool-group-head">
+          <span class="pc-icon violet"><svg class="ic"><use href="#i-layers"/></svg></span>
+          <h3>资源与 Helm<small>下钻详情与发布变更</small></h3>
+        </div>
+        <ul class="tool-list">
+          <li class="tool-item">
+            <div class="tool-item-top"><code>get_resource_summary</code><span class="tool-perm">按资源类型</span></div>
+            <p><em>「看看 payment-api 这个 Deployment 的详情」</em> — 支持 Pod、工作负载、CronJob、Node、Service、Ingress、ConfigMap、Secret。</p>
+          </li>
+          <li class="tool-item">
+            <div class="tool-item-top"><code>list_helm_releases</code><span class="tool-perm">releaseList</span></div>
+            <p><em>「列出集群里的 Helm Release」</em> — 返回 Release 名称、命名空间、版本与状态。</p>
+          </li>
+          <li class="tool-item">
+            <div class="tool-item-top"><code>get_helm_release_diff</code><span class="tool-perm">releaseDiff</span></div>
+            <p><em>「nginx 这次升级到底改了什么？」</em> — 对比两个修订的 values 与渲染清单差异。</p>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 提问示例 ============ -->
+<section class="section" id="prompts">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">PROMPT EXAMPLES</span>
+      <h2 class="sec-title">把排障问题直接问出来</h2>
+      <p class="sec-desc">接入后不需要记工具名，AI 会根据问题自动选择工具并串起上下文。以下是一些高价值问法。</p>
+    </div>
+    <div class="prompt-grid reveal">
+      <div class="prompt-card">
+        <span class="prompt-tag t1">故障定位</span>
+        <blockquote>“order 命名空间的 payment-api 一直重启，帮我看看最近一小时的异常 Pod、事件和时间线，判断可能原因。”</blockquote>
+        <small>自动串联 list_pods → get_incident_context → query_timeline</small>
+      </div>
+      <div class="prompt-card">
+        <span class="prompt-tag t2">发布复盘</span>
+        <blockquote>“nginx 这个 Helm Release 从 revision 3 升到 4 改了什么？有没有可能导致当前 Pod 启动失败？”</blockquote>
+        <small>自动调用 list_helm_releases → get_helm_release_diff</small>
+      </div>
+      <div class="prompt-card">
+        <span class="prompt-tag t3">影响面分析</span>
+        <blockquote>“核心网关 Deployment 挂了的话，会影响哪些 Service、Ingress 和下游 Pod？帮我看一下拓扑关系。”</blockquote>
+        <small>自动调用 get_resource_topology，再下钻关键资源详情</small>
+      </div>
+      <div class="prompt-card">
+        <span class="prompt-tag t4">集群巡检</span>
+        <blockquote>“快速巡检 prod 集群：有哪些异常 Pod、最近事件，以及各节点资源是否健康？”</blockquote>
+        <small>自动调用 get_cluster_summary → list_pods(issueOnly) → get_incident_context</small>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 安全边界 ============ -->
+<section class="section alt" id="security">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <span class="kicker">SECURITY BY DEFAULT</span>
+      <h2 class="sec-title">安全不是附加项，而是默认值</h2>
+      <p class="sec-desc">令牌、权限、脱敏、审计与开关全部内置，无需二次开发。</p>
+    </div>
+    <div class="safety-grid reveal">
+      <div class="safety-card">
+        <span class="sc-icon indigo"><svg class="ic"><use href="#i-ai"/></svg></span>
+        <h3>令牌绑定租户与用户</h3>
+        <p>个人 MCP 令牌只能访问创建时所在租户，权限等同于创建者本人角色；令牌哈希存储，明文仅创建时展示一次，支持有效期与即时吊销。</p>
+      </div>
+      <div class="safety-card">
+        <span class="sc-icon cyan"><svg class="ic"><use href="#i-shield"/></svg></span>
+        <h3>逐工具 RBAC 校验</h3>
+        <p>工具复用平台基于 API 路径的权限树。复合工具要求具备所有子权限，无权限时返回明确错误，不会绕过现有权限体系。</p>
+      </div>
+      <div class="safety-card">
+        <span class="sc-icon violet"><svg class="ic"><use href="#i-layers"/></svg></span>
+        <h3>敏感字段强制脱敏</h3>
+        <p>Secret 的 <code>data</code> / <code>stringData</code> 整体脱敏；password、secret、token、kubeconfig、Bearer、PEM 私钥等敏感键与值递归处理。</p>
+      </div>
+      <div class="safety-card">
+        <span class="sc-icon amber"><svg class="ic"><use href="#i-activity"/></svg></span>
+        <h3>输出上限与截断</h3>
+        <p>单次工具输出上限 32KB，超过后自动截断并提示，避免大对象撑爆上下文或被用作数据外泄通道。</p>
+      </div>
+      <div class="safety-card">
+        <span class="sc-icon green"><svg class="ic"><use href="#i-book"/></svg></span>
+        <h3>全量调用审计</h3>
+        <p>每次工具调用写入审计日志，类型为「MCP 工具调用」，包含令牌前缀、工具名、脱敏后的参数摘要、成功状态与耗时。</p>
+      </div>
+      <div class="safety-card">
+        <span class="sc-icon indigo"><svg class="ic"><use href="#i-bolt"/></svg></span>
+        <h3>随时一键关闭</h3>
+        <p>通过启动参数 <code>--no-mcp</code>、环境变量 <code>OPSTRATA_NO_MCP=1</code> 或配置 <code>Mcp.enabled: false</code> 关闭服务，关闭后 <code>/mcp</code> 端点不再注册。</p>
+      </div>
+    </div>
+    <div class="switch-strip reveal">
+      <svg class="ic" style="color:var(--primary)"><use href="#i-terminal"/></svg>
+      <span><b>关闭 MCP 服务：</b> 启动时加 <code>--no-mcp</code>，或设置环境变量 <code>OPSTRATA_NO_MCP=1</code>，或修改 <code>config.yaml</code> 中 <code>Mcp.enabled: false</code>。</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="section" id="faq">
+  <div class="wrap faq-wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">FAQ</span>
+      <h2 class="sec-title">接入前你可能想问</h2>
+      <p class="sec-desc">把边界说清楚，再放心把 AI 接入生产排障。</p>
+    </div>
+    <div class="faq-list reveal">
+      <details open><summary>支持哪些 AI 客户端？<svg class="ic"><use href="#i-chev"/></svg></summary><p>任何支持 MCP Streamable HTTP 的客户端都可以接入，包括 Claude Code、Cursor、VS Code / Copilot 等；也可以直接用 curl 调用 JSON-RPC 端点做自检。</p></details>
+      <details><summary>MCP 服务需要额外部署组件吗？<svg class="ic"><use href="#i-chev"/></svg></summary><p>不需要。MCP 端点内置在 Opstrata 后端进程中，随主服务启动即可使用，默认开启，无需单独部署网关或 Sidecar。</p></details>
+      <details><summary>AI 会不会看到 Secret 明文？<svg class="ic"><use href="#i-chev"/></svg></summary><p>不会。Secret 的 data 与 stringData 会被整体脱敏，其他敏感键（password、token、kubeconfig、Bearer、PEM 私钥等）也会递归脱敏；单次输出超过 32KB 会自动截断。</p></details>
+      <details><summary>权限如何控制？<svg class="ic"><use href="#i-chev"/></svg></summary><p>令牌绑定租户与用户，每个工具都会按创建者在该租户下的角色权限进行校验。角色没有某个集群或 Helm 权限，对应工具就会返回权限不足，与网页端权限完全一致。</p></details>
+      <details><summary>令牌丢失或泄露怎么办？<svg class="ic"><use href="#i-chev"/></svg></summary><p>进入个人中心「MCP 服务」标签页，点击吊销即可让令牌立即失效；也可以为不同客户端创建不同名称与有效期的令牌，便于单独吊销和审计。</p></details>
+      <details><summary>MCP 会修改集群吗？可以关闭吗？<svg class="ic"><use href="#i-chev"/></svg></summary><p>目前提供的 9 个工具全部为只读查询，不会对集群做任何变更。如需关闭整个服务，使用启动参数 <code>--no-mcp</code>、环境变量 <code>OPSTRATA_NO_MCP=1</code> 或配置项 <code>Mcp.enabled: false</code> 即可。</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 最终 CTA ============ -->
+<section class="cta" id="start">
+  <div class="glow glow-c"></div>
+  <div class="wrap cta-inner reveal">
+    <h2>让下一场故障，被 AI 更快读懂</h2>
+    <p>部署 Opstrata，创建你的第一个 MCP 令牌，把集群排障上下文交给 Claude Code / Cursor。</p>
+    <div class="cta-actions">
+      <a class="btn btn-primary btn-lg" href="deploy.html">部署 Opstrata <svg class="ic"><use href="#i-download"/></svg></a>
+      <a class="btn btn-outline-light btn-lg" href="http://124.223.113.162:30593" target="_blank" rel="noopener">在线体验 <svg class="ic"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn-outline-light btn-lg" href="https://github.com/xpriju/Opstrata" target="_blank" rel="noopener">GitHub <svg class="ic"><use href="#i-github"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 页脚 ============ -->
+<footer class="footer">
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <a class="brand" href="index.html"><span class="logo"><svg><use href="#i-logo"/></svg></span><span>Opstrata</span></a>
+      <p>一体化运维与研发交付平台<br/>基础设施 × 自动化 × 研发交付</p>
+      <span class="license">Apache 2.0 License</span>
+    </div>
+    <div class="foot-col"><h4>平台</h4><a href="index.html#capabilities">功能全景</a><a href="index.html#scenarios">适用场景</a><a href="mcp.html">MCP 服务</a><a href="deploy.html">部署指南</a></div>
+    <div class="foot-col"><h4>资源</h4><a href="mcp.html#quickstart">MCP 快速开始</a><a href="mcp.html#tools">MCP 工具清单</a><a href="index.html#faq">常见问题</a><a href="https://github.com/xpriju/Opstrata" target="_blank" rel="noopener">GitHub</a></div>
+    <div class="foot-col"><h4>社区</h4><a href="https://github.com/xpriju/Opstrata/issues" target="_blank" rel="noopener">问题反馈</a><a href="https://github.com/xpriju/Opstrata" target="_blank" rel="noopener">贡献代码</a><a href="index.html#faq">联系我们</a></div>
+  </div>
+  <div class="wrap foot-bottom"><span>© 2026 Opstrata. 统一运维与研发交付，让协作贯通全程。</span><span>Built for SRE, Platform & Development Teams</span></div>
+</footer>
+
+<script>try{var t=localStorage.getItem("ops-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<script src="assets/js/main.js?v=20261220c"></script>
+<script>
+(function () {
+  // 客户端接入 Tab 切换
+  var cliTabs = Array.prototype.slice.call(document.querySelectorAll("#clientTabs .cli-tab"));
+  var cliPanels = Array.prototype.slice.call(document.querySelectorAll("#clientTabs .cli-panel"));
+  function activateCli(key) {
+    cliTabs.forEach(function (tab) {
+      var on = tab.getAttribute("data-cli") === key;
+      tab.classList.toggle("active", on);
+      tab.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    cliPanels.forEach(function (panel) {
+      panel.classList.toggle("active", panel.getAttribute("data-cli-panel") === key);
+    });
+  }
+  cliTabs.forEach(function (tab) {
+    tab.addEventListener("click", function () { activateCli(tab.getAttribute("data-cli")); });
+  });
+
+  // 代码块复制
+  var copyBtns = Array.prototype.slice.call(document.querySelectorAll(".cb-copy[data-copy]"));
+  copyBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var el = document.getElementById(btn.getAttribute("data-copy"));
+      if (!el) return;
+      var text = el.textContent;
+      var done = function () {
+        var origin = btn.textContent;
+        btn.textContent = "已复制";
+        setTimeout(function () { btn.textContent = origin; }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, done);
+      } else {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+        done();
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
