@@ -157,7 +157,7 @@ IMAGE_REGISTRY=registry.cn-beijing.aliyuncs.com/deanmr/opstrata
 TZ=Asia/Shanghai</pre>
             </div>
             <div class="codeblock collapsed">
-              <div class="cb-bar"><span class="cb-dots"><i></i><i></i><i></i></span><span class="cb-title">docker-compose.yaml · 完整清单(161 行) · docs/deploy/compose/</span><button class="cb-toggle" aria-label="展开或收起代码"></button><button class="cb-copy" data-code="y-compose"><svg class="ic"><use href="#i-layers"/></svg> 复制</button></div>
+              <div class="cb-bar"><span class="cb-dots"><i></i><i></i><i></i></span><span class="cb-title">docker-compose.yaml · 完整清单(168 行) · docs/deploy/compose/</span><button class="cb-toggle" aria-label="展开或收起代码"></button><button class="cb-copy" data-code="y-compose"><svg class="ic"><use href="#i-layers"/></svg> 复制</button></div>
               <pre id="y-compose"># Opstrata docker-compose 部署(全功能版: 含内置 SkyWalking 自监控栈)
 #
 # 用法:
@@ -285,13 +285,20 @@ services:
       - ./conf/config.yaml:/app/config/config.yaml:ro
     ports:
       - &quot;9001:9001&quot;
+    healthcheck:
+      test: [&quot;CMD&quot;, &quot;wget&quot;, &quot;-q&quot;, &quot;-O&quot;, &quot;/dev/null&quot;, &quot;http://127.0.0.1:9001/hello&quot;]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
 
   opstrata-web:
     image: registry.cn-beijing.aliyuncs.com/opstrata/web:latest
     container_name: opstrata-web
     restart: unless-stopped
     depends_on:
-      - opstrata-service
+      opstrata-service:
+        condition: service_healthy
     environment:
       TZ: ${TZ:-Asia/Shanghai}
     volumes:
@@ -348,6 +355,7 @@ volumes:
                 <li><svg class="ic"><use href="#i-check"/></svg> MySQL / Redis StatefulSet + Service</li>
                 <li><svg class="ic"><use href="#i-check"/></svg> 后端 Deployment + 前端 Deployment / Service</li>
                 <li><svg class="ic"><use href="#i-check"/></svg> 节点 Shell DaemonSet(主机终端)</li>
+                <li><svg class="ic"><use href="#i-check"/></svg> 备份/制品存储 PVC(多副本需 RWX)</li>
               </ul>
             </div>
           </div>
@@ -367,7 +375,7 @@ kubectl -n opstrata apply -f opstrata-deploy.yaml
 kubectl -n opstrata get pods -w</pre>
             </div>
             <div class="codeblock collapsed">
-              <div class="cb-bar"><span class="cb-dots"><i></i><i></i><i></i></span><span class="cb-title">opstrata-deploy.yaml · 完整清单(1383 行) · docs/deploy/k8s/</span><button class="cb-toggle" aria-label="展开或收起代码"></button><button class="cb-copy" data-code="y-k8s"><svg class="ic"><use href="#i-layers"/></svg> 复制</button></div>
+              <div class="cb-bar"><span class="cb-dots"><i></i><i></i><i></i></span><span class="cb-title">opstrata-deploy.yaml · 完整清单(1392 行) · docs/deploy/k8s/</span><button class="cb-toggle" aria-label="展开或收起代码"></button><button class="cb-copy" data-code="y-k8s"><svg class="ic"><use href="#i-layers"/></svg> 复制</button></div>
               <pre id="y-k8s"># =============================================================================
 # Opstrata 平台 - 单文件原生 YAML 部署清单
 # =============================================================================
@@ -619,7 +627,7 @@ data:
         # CSP 必须挂在真正返回 HTML 文档的响应上: SPA 路由经 try_files 回退会
         # internal redirect 到本块, nginx 规则下子块一旦有 add_header 就不再继承
         # location / 的头, 故 CSP 需在此直接声明
-        add_header Content-Security-Policy &quot;default-src &#x27;self&#x27;; script-src &#x27;self&#x27; &#x27;unsafe-inline&#x27; &#x27;unsafe-eval&#x27;; style-src &#x27;self&#x27; &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data: blob: https:; font-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27; ws: wss:; frame-src &#x27;self&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;self&#x27;; form-action &#x27;self&#x27;&quot; always;
+        add_header Content-Security-Policy &quot;default-src &#x27;self&#x27;; script-src &#x27;self&#x27; &#x27;unsafe-inline&#x27; &#x27;unsafe-eval&#x27; http://192.168.0.108:8080 https://192.168.0.108:8080; style-src &#x27;self&#x27; &#x27;unsafe-inline&#x27; http://192.168.0.108:8080 https://192.168.0.108:8080; img-src &#x27;self&#x27; data: blob: http://192.168.0.108:8080 https://192.168.0.108:8080; font-src &#x27;self&#x27; data: http://192.168.0.108:8080 https://192.168.0.108:8080; connect-src &#x27;self&#x27; ws: wss: http://192.168.0.108:8080 https://192.168.0.108:8080 ws://192.168.0.108:8080 wss://192.168.0.108:8080; frame-src &#x27;self&#x27; http://192.168.0.108:8080 https://192.168.0.108:8080; worker-src &#x27;self&#x27; blob: http://192.168.0.108:8080 https://192.168.0.108:8080; object-src &#x27;none&#x27;; base-uri &#x27;self&#x27;; form-action &#x27;self&#x27;&quot; always;
         # 本块已有 add_header, 不再继承 server 级安全头, 在此重复声明
         add_header X-Content-Type-Options &quot;nosniff&quot; always;
         add_header X-Frame-Options &quot;SAMEORIGIN&quot; always;
@@ -737,7 +745,19 @@ spec:
       storage: 20Gi
 
 ---
-# 删除制品 PVC 可能触发底层卷回收；此双副本清单需要支持 ReadWriteMany 的存储类。
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: opstrata-backups
+  namespace: opstrata
+spec:
+  accessModes: [ReadWriteMany]
+  resources:
+    requests:
+      storage: 20Gi
+
+---
+# 删除制品/备份 PVC 可能触发底层卷回收；此双副本清单需要支持 ReadWriteMany 的存储类。
 # =============================================================================
 #                          §6  Deployment - opstrata-service
 # =============================================================================
@@ -909,6 +929,8 @@ spec:
               mountPath: /tmp
             - name: delivery-artifacts
               mountPath: /data/delivery-artifacts
+            - name: backups
+              mountPath: /data/backups
 
           resources:
             requests:
@@ -966,6 +988,9 @@ spec:
         - name: delivery-artifacts
           persistentVolumeClaim:
             claimName: opstrata-delivery-artifacts
+        - name: backups
+          persistentVolumeClaim:
+            claimName: opstrata-backups
 
       terminationGracePeriodSeconds: 30
       securityContext:
@@ -1519,7 +1544,7 @@ metadata:
   namespace: opstrata
 spec:
   accessModes: [&quot;ReadWriteOnce&quot;]
-  storageClassName: standard                    # kind 默认；生产换成 nfs-client / gp3
+  # 不写 storageClassName 时使用集群默认 StorageClass; 如集群未设置默认类, 按实际存储类填写。
   resources:
     requests:
       storage: 5Gi
@@ -1593,15 +1618,11 @@ spec:
               command: [&quot;sh&quot;, &quot;-c&quot;, &quot;mysqladmin ping -h 127.0.0.1&quot;]
             periodSeconds: 30
             timeoutSeconds: 10
-  volumeClaimTemplates:                          # ★ StatefulSet 专属：用 volumeClaimTemplates 自动建 PVC
-    - metadata:
-        name: data
-      spec:
-        accessModes: [&quot;ReadWriteOnce&quot;]
-        storageClassName: standard
-        resources:
-          requests:
-            storage: 5Gi
+      # 复用上方声明的 PVC, 不再用 volumeClaimTemplates 生成 data-opstrata-mysql-0 导致两套卷名不一致。
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: opstrata-mysql-data
 ---
 # MySQL 必须有 headless service 才能被 StatefulSet 的 serviceName 解析为 mysql-0.opstrata-mysql-headless
 apiVersion: v1
@@ -1649,7 +1670,7 @@ metadata:
   namespace: opstrata
 spec:
   accessModes: [&quot;ReadWriteOnce&quot;]
-  storageClassName: standard                    # 与 mysql 相同，生产建议换专用 SSD 类
+  # 不写 storageClassName 时使用集群默认 StorageClass; 生产建议使用专用 SSD 类。
   resources:
     requests:
       storage: 1Gi
@@ -1708,15 +1729,11 @@ spec:
             exec: { command: [&quot;redis-cli&quot;, &quot;ping&quot;] }
             initialDelaySeconds: 15
             periodSeconds: 20
-  volumeClaimTemplates:
-    - metadata:
-        name: data
-      spec:
-        accessModes: [&quot;ReadWriteOnce&quot;]
-        storageClassName: standard
-        resources:
-          requests:
-            storage: 1Gi
+      # 复用上方声明的 PVC, 与 MySQL 保持一致。
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: opstrata-redis-data
 ---
 apiVersion: v1
 kind: Service
@@ -1778,6 +1795,7 @@ spec:
                 <li><svg class="ic"><use href="#i-check"/></svg> mysql.auth.existingSecret.name</li>
                 <li><svg class="ic"><use href="#i-check"/></svg> service.jwtSignKeySecret.name</li>
                 <li><svg class="ic"><use href="#i-check"/></svg> service.datasourceEncryptionKeySecret.name</li>
+                <li><svg class="ic"><use href="#i-check"/></svg> service.backupStorage.existingClaim(多副本)</li>
                 <li><svg class="ic"><use href="#i-check"/></svg> mysql / redis persistence.enabled</li>
                 <li><svg class="ic"><use href="#i-check"/></svg> nodeShell.enabled(常驻节点 Shell)</li>
               </ul>
@@ -1812,7 +1830,7 @@ helm upgrade --install opstrata ./helmchart \
 kubectl --context &lt;目标context&gt; -n opstrata get pods</pre>
             </div>
             <div class="codeblock collapsed">
-              <div class="cb-bar"><span class="cb-dots"><i></i><i></i><i></i></span><span class="cb-title">values.yaml · 完整配置(665 行, 带注释) · docs/deploy/helmchart/</span><button class="cb-toggle" aria-label="展开或收起代码"></button><button class="cb-copy" data-code="y-helm"><svg class="ic"><use href="#i-layers"/></svg> 复制</button></div>
+              <div class="cb-bar"><span class="cb-dots"><i></i><i></i><i></i></span><span class="cb-title">values.yaml · 完整配置(680 行, 带注释) · docs/deploy/helmchart/</span><button class="cb-toggle" aria-label="展开或收起代码"></button><button class="cb-copy" data-code="y-helm"><svg class="ic"><use href="#i-layers"/></svg> 复制</button></div>
               <pre id="y-helm"># Default values for opstrata.
 # This is a YAML-formatted file.
 # Declare variables to be passed into your templates.
@@ -1858,13 +1876,19 @@ service:
   # 留空时通知模板中不渲染跳转链接。
   externalUrl: &quot;&quot;
 
-  # 后端副本数。多副本高可用为内置默认行为, 1 个或 N 个副本都可直接部署, 无需再改开关。
+  # 后端副本数。多副本须使用相同的 JWT/数据源加密密钥，并配置支持 RWX 的制品存储。
   replicas: 1
   backupStorage:
+    # 多副本部署请配置 existingClaim 指向支持 ReadWriteMany 的 PVC(或在平台内改用 S3 远端存储)。
+    # hostPath 仅适用于单节点/开发环境, 跨节点副本无法共享备份产物。
+    existingClaim: &quot;&quot;
     hostPath: &quot;&quot;
   artifactStorage:
+    # 复用 PVC 时须在 release namespace 中存在，且实际支持下方声明的访问模式。
     existingClaim: &quot;&quot;
+    # null 使用集群默认 StorageClass；&quot;&quot; 禁用动态供给，需有匹配的预置 PV。
     storageClass: null
+    # 多副本必须改为 [ReadWriteMany]，且 StorageClass/CSI 或已有 PVC 实际支持 RWX。
     accessModes: [ReadWriteOnce]
     size: 20Gi
 
@@ -2143,6 +2167,15 @@ service:
 
   tolerations: []
 
+  # init container 只检查 MySQL/Redis TCP 端口；此探针为应用初始化/迁移预留约 5 分钟。
+  # startupProbe 成功前不执行 liveness/readiness；慢启动可按需增大 failureThreshold。
+  startupProbe:
+    httpGet:
+      path: /hello
+      port: 9001
+    periodSeconds: 5
+    failureThreshold: 60
+
   livenessProbe:
     httpGet:
       path: /hello
@@ -2215,7 +2248,7 @@ web:
         # CSP 必须挂在真正返回 HTML 文档的响应上: SPA 路由经 try_files 回退会
         # internal redirect 到本块, nginx 规则下子块一旦有 add_header 就不再继承
         # location / 的头, 故 CSP 需在此直接声明, 浏览器才能从 document 响应读到。
-        add_header Content-Security-Policy &quot;default-src &#x27;self&#x27;; script-src &#x27;self&#x27; &#x27;unsafe-inline&#x27; &#x27;unsafe-eval&#x27;; style-src &#x27;self&#x27; &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data: blob: https:; font-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27; ws: wss:; frame-src &#x27;self&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;self&#x27;; form-action &#x27;self&#x27;&quot; always;
+        add_header Content-Security-Policy &quot;default-src &#x27;self&#x27;; script-src &#x27;self&#x27; &#x27;unsafe-inline&#x27; &#x27;unsafe-eval&#x27; http://192.168.0.108:8080 https://192.168.0.108:8080; style-src &#x27;self&#x27; &#x27;unsafe-inline&#x27; http://192.168.0.108:8080 https://192.168.0.108:8080; img-src &#x27;self&#x27; data: blob: http://192.168.0.108:8080 https://192.168.0.108:8080; font-src &#x27;self&#x27; data: http://192.168.0.108:8080 https://192.168.0.108:8080; connect-src &#x27;self&#x27; ws: wss: http://192.168.0.108:8080 https://192.168.0.108:8080 ws://192.168.0.108:8080 wss://192.168.0.108:8080; frame-src &#x27;self&#x27; http://192.168.0.108:8080 https://192.168.0.108:8080; worker-src &#x27;self&#x27; blob: http://192.168.0.108:8080 https://192.168.0.108:8080; object-src &#x27;none&#x27;; base-uri &#x27;self&#x27;; form-action &#x27;self&#x27;&quot; always;
       }
     
       location = /metrics {
